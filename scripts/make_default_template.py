@@ -123,7 +123,7 @@ def build(out):
     rows = [("学科专业", ""), ("研究方向", ""), ("研究生姓名", ""),
             ("指导老师、职称", ""), ("所在学院", ""),
             ("答辩委员会主席签名", "")]
-    BT.LABEL_W = max(len(r[0]) for r in rows) + 9
+    BT.LABEL_W = max(len(r[0]) for r in rows)
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
@@ -144,21 +144,21 @@ def build(out):
         row.height = Cm(1.05)
         row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
         c0, c1 = row.cells
-        c0.width = Cm(8.4)
-        c1.width = Cm(5.8)
+        c0.width = Cm(4.4)
+        c1.width = Cm(7.6)
         p0 = c0.paragraphs[0]
         p0.alignment = WD_ALIGN_PARAGRAPH.LEFT
         BT._no_indent(p0)
         BT.exact(p0.paragraph_format, 20)
         BT.indent_chars(p0.paragraph_format, 0)
         BT._no_indent(p0)
-        BT.font(p0.add_run(BT.pad_label(label) + "："), 12, BT.SONG)
+        BT.font(p0.add_run(BT.pad_label(label) + "："), 12, BT.SONG, bold=True)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         BT.exact(p1.paragraph_format, 20)
         BT.indent_chars(p1.paragraph_format, 0)
         if value:
-            BT.font(p1.add_run(value), 14, BT.SONG)
+            BT.font(p1.add_run(value), 12, BT.SONG, bold=True)
         tcPr = c1._tc.get_or_add_tcPr()
         tb = OxmlElement("w:tcBorders")
         b = OxmlElement("w:bottom")
