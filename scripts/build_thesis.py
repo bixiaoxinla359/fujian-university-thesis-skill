@@ -358,7 +358,7 @@ def setup_styles(doc):
 LOGO_PATH = os.path.join(HERE, "..", "templates", "assets", "校名logo.png")
 
 
-def _cover_logo(doc, width_cm=9.6):
+def _cover_logo(doc, width_cm=7.0):
     """校徽 + 书法校名（官方图片）；缺图时退回文字。"""
     if os.path.exists(LOGO_PATH):
         p = doc.add_paragraph()
