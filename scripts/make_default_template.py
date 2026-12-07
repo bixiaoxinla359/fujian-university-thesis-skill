@@ -56,6 +56,30 @@ class Blank:
     ACHIEVEMENTS = []
 
 
+
+LOGO_PATH = os.path.join(HERE, "..", "templates", "assets", "校名logo.png")
+
+
+def _cover_logo(doc, width_cm=9.6):
+    """校徽 + 书法校名（官方图片）；缺图时退回文字。"""
+    if os.path.exists(LOGO_PATH):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pf = p.paragraph_format
+        pf.space_before = Pt(6)
+        pf.space_after = Pt(10)
+        pf.line_spacing = 1.0
+        pf.line_spacing_rule = WD_LINE_SPACING.SINGLE
+        p.add_run().add_picture(LOGO_PATH, width=Cm(width_cm))
+        return p
+    para(doc, FM.SCHOOL_CN, align=WD_ALIGN_PARAGRAPH.CENTER, size=26, east=HEI,
+         line=44, after=2, spacing=60)
+    p = para(doc, FM.SCHOOL_EN, align=WD_ALIGN_PARAGRAPH.CENTER, size=12,
+             line=24, spacing=40)
+    bottom_border(p, sz=8, space=4)
+    return p
+
+
 def build(out):
     BT.FM = Blank
     doc = Document()
@@ -79,11 +103,7 @@ def build(out):
     for _ in range(3):
         BT.para(doc, "", size=12)
 
-    BT.para(doc, "福建理工大学", align=WD_ALIGN_PARAGRAPH.CENTER, size=26,
-            east=BT.HEI, line=44, after=2, spacing=60)
-    p = BT.para(doc, "FUJIAN UNIVERSITY OF TECHNOLOGY",
-                align=WD_ALIGN_PARAGRAPH.CENTER, size=12, line=24, spacing=40)
-    BT.bottom_border(p, sz=8, space=4)
+    BT._cover_logo(doc)
 
     BT.para(doc, "", size=12)
     BT.para(doc, "学术型硕士研究生学位（毕业）论文", align=WD_ALIGN_PARAGRAPH.CENTER,

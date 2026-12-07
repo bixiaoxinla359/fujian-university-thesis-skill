@@ -337,6 +337,26 @@ def setup_styles(doc):
 # ===========================================================================
 # 封面
 # ===========================================================================
+
+LOGO_PATH = os.path.join(HERE, "..", "templates", "assets", "校名logo.png")
+
+
+def _cover_logo(doc, width_cm=9.6):
+    """校徽 + 书法校名（官方图片）；缺图时退回文字。"""
+    if os.path.exists(LOGO_PATH):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        pf = p.paragraph_format
+        pf.space_before = Pt(6)
+        pf.space_after = Pt(10)
+        pf.line_spacing = 1.0
+        pf.line_spacing_rule = WD_LINE_SPACING.SINGLE
+        p.add_run().add_picture(LOGO_PATH, width=Cm(width_cm))
+        return p
+    _cover_logo(doc)
+    return p
+
+
 def build_cover(doc):
     p = doc.add_paragraph()
     pf = p.paragraph_format
@@ -355,11 +375,7 @@ def build_cover(doc):
     for _ in range(3):
         para(doc, "", size=12)
 
-    para(doc, FM.SCHOOL_CN, align=WD_ALIGN_PARAGRAPH.CENTER, size=26, east=HEI,
-         line=44, after=2, spacing=60)
-    p = para(doc, FM.SCHOOL_EN, align=WD_ALIGN_PARAGRAPH.CENTER, size=12,
-             line=24, spacing=40)
-    bottom_border(p, sz=8, space=4)
+    _cover_logo(doc)
 
     para(doc, "", size=12)
     para(doc, "学术型硕士研究生学位（毕业）论文", align=WD_ALIGN_PARAGRAPH.CENTER,
@@ -367,10 +383,13 @@ def build_cover(doc):
     for _ in range(2):
         para(doc, "", size=12)
 
-    para(doc, FM.TITLE_L1, align=WD_ALIGN_PARAGRAPH.CENTER, size=22, east=KAI,
-         line=36, before=6)
-    para(doc, FM.TITLE_L2, align=WD_ALIGN_PARAGRAPH.CENTER, size=22, east=KAI,
-         line=36, after=6)
+    for _i, _t in enumerate((FM.TITLE_L1, FM.TITLE_L2)):
+        _p = para(doc, _t, align=WD_ALIGN_PARAGRAPH.CENTER, size=22, east=KAI,
+                  line=36, before=6 if _i == 0 else 0,
+                  after=6 if _i == 1 else 0)
+        for _r in _p.runs:
+            _r.font.bold = True
+            _r.font.underline = True
 
     for _ in range(3):
         para(doc, "", size=12)
