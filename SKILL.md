@@ -112,7 +112,8 @@ fujian-university-thesis/
 │  ├─ 07-文献库示例115条.json      中 46∶英 69，含 DOI/URL
 │  ├─ 08-小论文组装.md             映射表、逐章装配、统一口径、四道闸
 │  ├─ 09-完整工作流提示词.md       端到端 prompt（M1：已有模板只填内容，含阶段门）
-│  ├─ 10-各模式提示词.md          M2—M11 的可复制 prompt
+│  ├─ 10-各模式提示词.md          M2—M12 的可复制 prompt
+│  ├─ 12-方法章写厚模板库.md      A—E 三十句（占位符版），把方法写厚而不编造
 │  └─ 精读报告/A—E.md             9 篇样本的逐篇分析
 ├─ scripts/
 │  ├─ README.md                  环境、两条起点、脚本清单、换项目改哪几处
@@ -127,6 +128,7 @@ fujian-university-thesis/
 │  ├─ toc_guard.py               目录一致性闸门
 │  ├─ audit.py                   机器审查（md 母本）
 │  ├─ check_docx.py              成稿体检：标题缩进/斜体下标/图 dpi/个人简历/版式
+│  ├─ check_placeholders.py      扫 `【待补：××】`，交付前必须清零
 │  ├─ polish_lint.py             润色体检：AI 指纹词/分号/引号/链式/长句
 │  ├─ extract_figs_pdf.py        从 PDF 取原图并抓图注（内嵌或 600 dpi 渲染）
 │  ├─ replace_figs.py            按“图题↔源图注”匹配替换，禁止按顺序盲替
@@ -164,7 +166,8 @@ fujian-university-thesis/
 7. **文献与引用脱节**：文献表必须"正文引过的 + 按首引顺序编号"，不能按主题分组堆在文末。
 8. **下标被设成斜体**：公式与符号里的 `~下标~` 若沿用主体斜体，印刷后下标发虚；生成时显式 `italic=False`，审查用 `check_docx.py`。
 9. **换图串号**：从 docx 抠出的图常只有 100~150 dpi，但**不能按顺序批量替换**——同一张图在不同小论文里编号不同（源稿图3-1 可能是目标稿图2-1）。正确做法：`extract_figs_pdf.py` 抽原图并抓图注 → `replace_figs.py --dry-run` 按图题文本匹配 → 只替换相似度 ≥0.85 的，其余人工确认。
-10. **PowerShell 里的反引号**：用 `pwsh` 写含 markdown 反引号的脚本时，反引号会被当成转义符（`` `r `` 变回车），生成文件要用 write 工具或 python 文件，别用 here-string。
+10. **编造参数**：方法章要写厚，但设备型号/量程/精度/养护条件/网格/超参数只有作者有；写不出就写 `【待补：××】`，绝不编。编一个“量程 5000 kN”比留空危险得多。
+11. **PowerShell 里的反引号**：用 `pwsh` 写含 markdown 反引号的脚本时，反引号会被当成转义符（`` `r `` 变回车），生成文件要用 write 工具或 python 文件，别用 here-string。
 
 ## 严格审查（第 7 步，必做）
 
