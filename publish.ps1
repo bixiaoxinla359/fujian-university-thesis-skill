@@ -15,7 +15,7 @@ if (-not (Test-Path $SkillDir)) {
 
 # 只同步内容，不同步 __pycache__ / 个人 frontmatter / assets 大文件
 robocopy $SkillDir . SKILL.md selfcheck.py /NJH /NJS /NP | Out-Null
-robocopy "$SkillDir\references" ".\references" /MIR /XD __pycache__ /NJH /NJS /NP | Out-Null
+robocopy "$SkillDir\references" ".\references" /MIR /XD __pycache__ 精读报告 /NJH /NJS /NP | Out-Null
 robocopy "$SkillDir\scripts" ".\scripts" /MIR /XD __pycache__ /XF frontmatter.py /NJH /NJS /NP | Out-Null
 robocopy "$SkillDir\templates" ".\templates" /MIR /XD __pycache__ /NJH /NJS /NP | Out-Null
 
