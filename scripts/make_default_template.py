@@ -107,6 +107,7 @@ def build(out):
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
+    BT._cover_table_fix(table)
     _layout = OxmlElement("w:tblLayout")
     _layout.set(qn("w:type"), "fixed")
     table._tbl.tblPr.append(_layout)
@@ -127,9 +128,11 @@ def build(out):
         c1.width = Cm(7.6)
         p0 = c0.paragraphs[0]
         p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        BT._no_indent(p0)
         BT.exact(p0.paragraph_format, 20)
         BT.indent_chars(p0.paragraph_format, 0)
-        BT.font(p0.add_run(BT.pad_label(label) + "："), 14, BT.SONG)
+        BT._no_indent(p0)
+        BT.font(p0.add_run(label + "："), 14, BT.SONG)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         BT.exact(p1.paragraph_format, 20)

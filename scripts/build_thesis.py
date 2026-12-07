@@ -69,6 +69,40 @@ def pad_label(label):
     return "".join(out)
 
 
+
+def _cover_table_fix(table, label_w=8.0, value_w=6.4):
+    """封面信息表：固定布局、列宽、单元格边距归零。"""
+    tblPr = table._tbl.tblPr
+    lay = OxmlElement("w:tblLayout")
+    lay.set(qn("w:type"), "fixed")
+    tblPr.append(lay)
+    tw = OxmlElement("w:tblW")
+    tw.set(qn("w:w"), str(int((label_w + value_w) * 567)))
+    tw.set(qn("w:type"), "dxa")
+    tblPr.append(tw)
+    mar = OxmlElement("w:tblCellMar")
+    for side in ("left", "right", "top", "bottom"):
+        el = OxmlElement("w:" + side)
+        el.set(qn("w:w"), "0")
+        el.set(qn("w:type"), "dxa")
+        mar.append(el)
+    tblPr.append(mar)
+    for j, w in enumerate((label_w, value_w)):
+        table.columns[j].width = Cm(w)
+
+
+def _no_indent(p):
+    """显式写 0（不是删属性）：删掉 w:ind 会回落到样式的 2 字符。"""
+    p.paragraph_format.first_line_indent = Pt(0)
+    if p._p.pPr is None:
+        return
+    ind = p._p.pPr.find(qn("w:ind"))
+    if ind is None:
+        ind = OxmlElement("w:ind")
+        p._p.pPr.append(ind)
+    ind.set(qn("w:firstLine"), "0")
+    ind.set(qn("w:firstLineChars"), "0")
+
 def set_rfonts(rpr, east=SONG, ascii_font=TNR):
     rf = rpr.find(qn("w:rFonts"))
     if rf is None:
@@ -345,9 +379,11 @@ def build_cover(doc):
             ("指导老师、职称", FM.ADVISOR), ("所在学院", FM.COLLEGE),
             ("答辩委员会主席签名", "")]
     _set_label_width([r[0] for r in rows])
+    _ROWS = rows
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
+    _cover_table_fix(table)
     _layout = OxmlElement("w:tblLayout")
     _layout.set(qn("w:type"), "fixed")
     table._tbl.tblPr.append(_layout)
@@ -367,11 +403,12 @@ def build_cover(doc):
         c0.width = Cm(7.2)
         c1.width = Cm(7.6)
         p0 = c0.paragraphs[0]
-        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT      # 首尾对齐：靠分散对齐实现
+        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        _no_indent(p0)      # 首尾对齐：靠分散对齐实现
 
         exact(p0.paragraph_format, 20)
         indent_chars(p0.paragraph_format, 0)
-        font(p0.add_run(pad_label(label) + "："), 14, SONG)
+        font(p0.add_run(label + "："), 14, SONG)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         exact(p1.paragraph_format, 20)
