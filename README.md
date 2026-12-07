@@ -8,6 +8,20 @@
 
 ---
 
+## 安装（含让 agent 代装）
+
+**最快**：把下面这段丢给任何能执行命令的 agent，它装完会自检并报告。
+
+```
+把 https://github.com/bixiaoxinla359/fujian-university-thesis-skill 这个 skill 装到本机：
+克隆到 %USERPROFILE%\.dsh\skills\fujian-university-thesis（macOS/Linux 用 ~/.dsh/skills/…），
+装依赖 pip install python-docx pymupdf pywin32，然后 cd 进去跑 python selfcheck.py，
+报告安装路径、版本、自检结果与任何报错。只做安装，不要改我的论文文件。
+```
+
+手动装、只装在某个项目里、升级与卸载、常见问题，见 **[INSTALL.md](INSTALL.md)**。
+装完新开会话，说「用 fujian-university-thesis skill」即可被识别。
+
 ## 30 秒上手
 
 1. **判断情况**：看下面「你属于哪种情况」表，找到最像你的一行。
