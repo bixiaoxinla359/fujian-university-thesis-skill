@@ -7,7 +7,7 @@ description: |
 license: MIT
 metadata:
   author: WXL
-  version: "1.1.0"
+  version: "1.2.0"
   updated: "2026-12"
 ---
 
