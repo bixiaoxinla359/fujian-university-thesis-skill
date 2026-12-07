@@ -6,7 +6,7 @@
 
 说明：
   * toc_user.txt 每行一条：`1 绪论` / `1.1 研究背景` / `1.1.1 现状`，
-    或以“参考文献/致谢/个人简历/在学期间的研究成果及发表的学术论文”作为后置件；
+    或以“参考文献/致谢/在学期间的研究成果及发表的学术论文”作为后置件；
   * 章标题自动写成“第X章 标题”（若原行已是“第一章”则保留）；
   * 骨架只出结构与格式，正文留给后续填写；目录域需在 Word 中按 F9 更新。
 """
@@ -27,8 +27,8 @@ from docx.shared import Pt                                   # noqa: E402
 import build_thesis as BT                                    # noqa: E402
 
 CN = "一二三四五六七八九十"
-BACK = ("参考文献", "致谢", "致  谢", "个人简历", "在学期间的研究成果及发表的学术论文",
-        "研究成果及发表的学术论文")
+BACK = ("参考文献", "致谢", "致  谢", "在学期间的研究成果及发表的学术论文",
+        "研究成果及发表的学术论文")   # 个人简历不列入默认后置件
 
 
 def load_frontmatter(path=None):
@@ -85,7 +85,7 @@ def build(toc_path, out, fm_path=None):
     doc.add_section(WD_SECTION.ODD_PAGE)
 
     first = True
-    mandatory = ["参考文献", "致谢", "个人简历", "研究成果"]
+    mandatory = ["参考文献", "致谢", "研究成果"]   # 个人简历按目录决定，默认不提示
     seen_back = []
     for level, num, text in items:
         if level == 1 and num is None:

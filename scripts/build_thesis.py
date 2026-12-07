@@ -3,7 +3,7 @@
 
 用法：python build/build_thesis.py [输出路径]
 流程：setup_styles → 封面 → 声明 → 中英文摘要 → 目录 → 符号表 → 正文
-      → 参考文献 → 致谢 → 个人简历 → 在学期间研究成果
+      → 参考文献 → 致谢 → 在学期间研究成果
 """
 import io
 import json
@@ -142,7 +142,10 @@ def add_rich(p, text, size=BODY_SIZE, east=SONG, bold=False, italic=False,
             r = p.add_run(text[pos:m.start()])
             font(r, size, east, bold, italic, color, ascii_font, spacing)
         r = p.add_run(m.group(1) if m.group(1) is not None else m.group(2))
-        font(r, size, east, bold, italic, color, ascii_font, spacing)
+        if m.group(1) is not None:                 # 下标一律正体（规范 §11.6）
+            font(r, size, east, bold, False, color, ascii_font, spacing)
+        else:
+            font(r, size, east, bold, italic, color, ascii_font, spacing)
         if m.group(1) is not None:
             r.font.subscript = True
         else:
@@ -674,8 +677,7 @@ def add_table(doc, tid):
                     pp.paragraph_format.keep_with_next = True
 
     if note:
-        para(doc, note, style="图表注", before=3, after=12, line=14,
-             first=0)
+        para(doc, note, style="图表注", before=3, after=12, line=14, first=0)
     else:
         para(doc, "", size=6, line=6, after=6)
     return table
@@ -728,7 +730,7 @@ def add_equation(doc, expr, number):
         m = TOKEN.fullmatch(seg)
         if m:
             r = p.add_run(m.group(1) if m.group(1) is not None else m.group(2))
-            font(r, BODY_SIZE, SONG, italic=True)
+            font(r, BODY_SIZE, SONG, italic=(m.group(1) is None))
             if m.group(1) is not None:
                 r.font.subscript = True
             else:
@@ -798,7 +800,7 @@ def build_body(doc, blocks):
             i += 1
             continue
         if b.startswith("@N "):
-            para(doc, b[3:].strip(), style="图表注", first=2, before=3, after=12)
+            para(doc, b[3:].strip(), style="图表注", first=0, before=3, after=12)
             i += 1
             continue
         m = EQ.match(b)
@@ -816,7 +818,7 @@ def build_body(doc, blocks):
             i += 1
             continue
         if b.startswith("注："):
-            para(doc, b, style="图表注", first=2, before=3, after=12)
+            para(doc, b, style="图表注", first=0, before=3, after=12)
             i += 1
             continue
         # 普通正文段
@@ -839,12 +841,6 @@ def build_back(doc):
     add_rich(h, "致　谢", size=18, east=HEI)
     for seg in FM.ACKNOWLEDGEMENT:
         para(doc, seg, size=BODY_SIZE, line=20, first=2)
-
-    h = doc.add_paragraph(style="Heading 1")
-    add_rich(h, "个人简历", size=18, east=HEI)
-    for seg in FM.RESUME:
-        para(doc, seg, size=BODY_SIZE, line=20, first=0 if seg.startswith("　") or
-             seg.startswith("20") or seg[:1] in "（12" else 0)
 
     h = doc.add_paragraph(style="Heading 1")
     add_rich(h, "在学期间的研究成果及发表的学术论文", size=18, east=HEI)

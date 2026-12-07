@@ -8,7 +8,11 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_raw = json.load(open(os.path.join(HERE, "tables.json"), encoding="utf-8"))
+_cand = [os.path.join(HERE, "tables.json"),
+         os.path.join(HERE, "..", "过程材料", "build", "tables.json"),
+         os.path.join(HERE, "..", "build", "tables.json")]
+_p = next((x for x in _cand if os.path.exists(x)), _cand[0])
+_raw = json.load(open(_p, encoding="utf-8")) if os.path.exists(_p) else []
 RAW = {t["idx"]: t for t in _raw}
 
 
