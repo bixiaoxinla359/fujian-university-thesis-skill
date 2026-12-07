@@ -133,7 +133,7 @@ def main():
     total = 0
     names = {"R1": "标题/题注缩进", "R2": "下标斜体", "R3": "图分辨率<300dpi",
              "R4": "残留占位", "R5": "AI 指纹词", "R6": "连续空段"}
-    for k in ("R1", "R2", "R3", "R4", "R5", "R6"):
+    for k in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"):
         n = len(res[k])
         total += n
         lines.append("## %s %s：%d 处" % (k, names[k], n))
@@ -148,7 +148,7 @@ def main():
     if a.out:
         io.open(a.out, "w", encoding="utf-8").write(text)
         print("报告：", a.out)
-    for k in ("R1", "R2", "R3", "R4", "R5", "R6"):
+    for k in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"):
         print("%s %-12s %d" % (k, names[k], len(res[k])))
     return 0 if not (res["R1"] or res["R2"] or res["R4"]) else 1
 

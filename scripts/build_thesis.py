@@ -42,6 +42,33 @@ REF_LINE = 17           # 参考文献固定行距 17 磅
 # ===========================================================================
 # 基础工具
 # ===========================================================================
+
+LABEL_W = None          # 封面标签统一宽度（字符单元），由 _set_label_width 设定
+
+
+def _set_label_width(labels):
+    global LABEL_W
+    LABEL_W = max(len(x) for x in labels) + 2
+
+
+def pad_label(label):
+    """在字与字之间插入全角空格，使所有标签等宽（冒号自然对齐）。"""
+    n = len(label)
+    if n <= 1 or not LABEL_W:
+        return label
+    gaps = n - 1
+    total = LABEL_W - n
+    if total <= 0:
+        return label
+    base, rem = divmod(total, gaps)
+    out = []
+    for i, ch in enumerate(label):
+        out.append(ch)
+        if i < gaps:
+            out.append("\u3000" * (base + (1 if i < rem else 0)))
+    return "".join(out)
+
+
 def set_rfonts(rpr, east=SONG, ascii_font=TNR):
     rf = rpr.find(qn("w:rFonts"))
     if rf is None:
@@ -131,17 +158,29 @@ def para(doc_or_cell, text="", *, align=WD_ALIGN_PARAGRAPH.JUSTIFY, size=BODY_SI
 
 
 TOKEN = re.compile(r"~([^~]{1,12})~|\^([^\^]{1,40})\^")
+SENT_TILDE = "\ue001"          # 区间波浪号的临时替身
+RANGE_TILDE = re.compile(r"(?<=[\d%％])~(?=[\d%％])")
+
+
+def protect_ranges(text):
+    """把数值区间的 ~ 换成哨兵，避免被当成下标标记。"""
+    return RANGE_TILDE.sub(SENT_TILDE, text)
+
+
+def restore_ranges(text):
+    return text.replace(SENT_TILDE, "~")
 
 
 def add_rich(p, text, size=BODY_SIZE, east=SONG, bold=False, italic=False,
              color=None, ascii_font=TNR, spacing=None):
-    """写入含 ~下标~ 与 ^上标^ 标记的富文本。"""
+    """写入含 ~下标~ 与 ^上标^ 标记的富文本；数值区间的 ~ 保持原样。"""
+    text = protect_ranges(text)
     pos = 0
     for m in TOKEN.finditer(text):
         if m.start() > pos:
-            r = p.add_run(text[pos:m.start()])
+            r = p.add_run(restore_ranges(text[pos:m.start()]))
             font(r, size, east, bold, italic, color, ascii_font, spacing)
-        r = p.add_run(m.group(1) if m.group(1) is not None else m.group(2))
+        r = p.add_run(restore_ranges(m.group(1) if m.group(1) is not None else m.group(2)))
         if m.group(1) is not None:                 # 下标一律正体（规范 §11.6）
             font(r, size, east, bold, False, color, ascii_font, spacing)
         else:
@@ -152,7 +191,7 @@ def add_rich(p, text, size=BODY_SIZE, east=SONG, bold=False, italic=False,
             r.font.superscript = True
         pos = m.end()
     if pos < len(text):
-        r = p.add_run(text[pos:])
+        r = p.add_run(restore_ranges(text[pos:]))
         font(r, size, east, bold, italic, color, ascii_font, spacing)
     return p
 
@@ -305,9 +344,13 @@ def build_cover(doc):
     rows = [("学科专业", FM.MAJOR), ("研究方向", FM.FIELD), ("研究生姓名", FM.AUTHOR),
             ("指导老师、职称", FM.ADVISOR), ("所在学院", FM.COLLEGE),
             ("答辩委员会主席签名", "")]
+    _set_label_width([r[0] for r in rows])
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
+    _layout = OxmlElement("w:tblLayout")
+    _layout.set(qn("w:type"), "fixed")
+    table._tbl.tblPr.append(_layout)
     tblPr = table._tbl.tblPr
     borders = OxmlElement("w:tblBorders")
     for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
@@ -321,13 +364,14 @@ def build_cover(doc):
         row.height = Cm(1.05)
         row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
         c0, c1 = row.cells
-        c0.width = Cm(5.6)
-        c1.width = Cm(7.2)
+        c0.width = Cm(7.2)
+        c1.width = Cm(7.6)
         p0 = c0.paragraphs[0]
-        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT      # 首尾对齐：靠分散对齐实现
+
         exact(p0.paragraph_format, 20)
         indent_chars(p0.paragraph_format, 0)
-        font(p0.add_run(label + "："), 14, SONG)
+        font(p0.add_run(pad_label(label) + "："), 14, SONG)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         exact(p1.paragraph_format, 20)
@@ -417,13 +461,13 @@ def build_abstract_cn(doc, abstract):
     para(doc, FM.TITLE_L2, align=WD_ALIGN_PARAGRAPH.CENTER, size=18, east=HEI,
          line=28, after=6, keep=True)
     para(doc, "摘　要", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, east=HEI,
-         line=24, before=6, after=12, keep=True)
+         line=24, before=6, after=12, keep=True, first=0)
     for seg in abstract:
-        para(doc, seg, size=BODY_SIZE, line=20, first=2, after=0)
+        para(doc, seg, size=BODY_SIZE, line=20, first=0, after=0)
     p = doc.add_paragraph()
     exact(p.paragraph_format, 20)
     p.paragraph_format.space_before = Pt(12)
-    indent_chars(p.paragraph_format, 2)
+    indent_chars(p.paragraph_format, 0)
     font(p.add_run("关键词："), BODY_SIZE, HEI)
     font(p.add_run(FM.KEYWORDS_CN), BODY_SIZE, SONG)
 
@@ -436,11 +480,11 @@ def build_abstract_en(doc):
     para(doc, "Abstract", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, east=TNR,
          bold=True, line=24, before=6, after=12, keep=True)
     for seg in FM.ABSTRACT_EN:
-        para(doc, seg, size=BODY_SIZE, line=20, first=2, east=TNR)
+        para(doc, seg, size=BODY_SIZE, line=20, first=0, east=TNR)
     p = doc.add_paragraph()
     exact(p.paragraph_format, 20)
     p.paragraph_format.space_before = Pt(12)
-    indent_chars(p.paragraph_format, 2)
+    indent_chars(p.paragraph_format, 0)
     font(p.add_run("Key words: "), BODY_SIZE, TNR, bold=True)
     font(p.add_run(FM.KEYWORDS_EN), BODY_SIZE, TNR)
 
@@ -723,13 +767,14 @@ def add_equation(doc, expr, number):
     pf.tab_stops.add_tab_stop(Cm(16.5), WD_TAB_ALIGNMENT.RIGHT)
     font(p.add_run("\t"), BODY_SIZE)
     # 变量斜体：连续的拉丁/希腊字母（函数名除外）
+    expr = protect_ranges(expr)
     parts = re.split(r"(~[^~]{1,12}~|\^[^\^]{1,12}\^)", expr)
     for seg in parts:
         if not seg:
             continue
         m = TOKEN.fullmatch(seg)
         if m:
-            r = p.add_run(m.group(1) if m.group(1) is not None else m.group(2))
+            r = p.add_run(restore_ranges(m.group(1) if m.group(1) is not None else m.group(2)))
             font(r, BODY_SIZE, SONG, italic=(m.group(1) is None))
             if m.group(1) is not None:
                 r.font.subscript = True
@@ -740,10 +785,10 @@ def add_equation(doc, expr, number):
             if not tok:
                 continue
             if re.fullmatch(r"[A-Za-zα-ωΑ-Ω′]+", tok) and tok not in IDENT_FUNC:
-                r = p.add_run(tok)
+                r = p.add_run(restore_ranges(tok))
                 font(r, BODY_SIZE, SONG, italic=True)
             else:
-                r = p.add_run(tok)
+                r = p.add_run(restore_ranges(tok))
                 font(r, BODY_SIZE, SONG)
     font(p.add_run("\t(%s)" % number), BODY_SIZE, SONG)
 

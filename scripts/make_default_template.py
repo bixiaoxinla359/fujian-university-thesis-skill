@@ -103,9 +103,13 @@ def build(out):
     rows = [("学科专业", ""), ("研究方向", ""), ("研究生姓名", ""),
             ("指导老师、职称", ""), ("所在学院", ""),
             ("答辩委员会主席签名", "")]
+    BT._set_label_width([r[0] for r in rows])
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
+    _layout = OxmlElement("w:tblLayout")
+    _layout.set(qn("w:type"), "fixed")
+    table._tbl.tblPr.append(_layout)
     tblPr = table._tbl.tblPr
     borders = OxmlElement("w:tblBorders")
     for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
@@ -119,13 +123,13 @@ def build(out):
         row.height = Cm(1.05)
         row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
         c0, c1 = row.cells
-        c0.width = Cm(5.6)
-        c1.width = Cm(7.2)
+        c0.width = Cm(7.2)
+        c1.width = Cm(7.6)
         p0 = c0.paragraphs[0]
         p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         BT.exact(p0.paragraph_format, 20)
         BT.indent_chars(p0.paragraph_format, 0)
-        BT.font(p0.add_run(label + "："), 14, BT.SONG)
+        BT.font(p0.add_run(BT.pad_label(label) + "："), 14, BT.SONG)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         BT.exact(p1.paragraph_format, 20)
@@ -158,13 +162,13 @@ def build(out):
             line=28, after=6)
     BT.para(doc, "摘　要", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, east=BT.HEI,
             line=24, before=6, after=12, keep=True)
-    BT.para(doc, "", size=12, line=20, first=2)
+    BT.para(doc, "", size=12, line=20, first=0)
     for _ in range(3):
-        BT.para(doc, "", size=12, line=20, first=2)
+        BT.para(doc, "", size=12, line=20, first=0)
     p = doc.add_paragraph()
     BT.exact(p.paragraph_format, 20)
     p.paragraph_format.space_before = Pt(12)
-    BT.indent_chars(p.paragraph_format, 2)
+    BT.indent_chars(p.paragraph_format, 0)
     BT.font(p.add_run("关键词："), 12, BT.HEI)
     BT.font(p.add_run("＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"), 12, BT.SONG)
 
@@ -176,11 +180,11 @@ def build(out):
     BT.para(doc, "Abstract", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, east=BT.TNR,
             bold=True, line=24, before=6, after=12, keep=True)
     for _ in range(4):
-        BT.para(doc, "", size=12, line=20, first=2, east=BT.TNR)
+        BT.para(doc, "", size=12, line=20, first=0, east=BT.TNR)
     p = doc.add_paragraph()
     BT.exact(p.paragraph_format, 20)
     p.paragraph_format.space_before = Pt(12)
-    BT.indent_chars(p.paragraph_format, 2)
+    BT.indent_chars(p.paragraph_format, 0)
     BT.font(p.add_run("Key words: "), 12, BT.TNR, bold=True)
     BT.font(p.add_run("＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿"), 12, BT.TNR)
 
