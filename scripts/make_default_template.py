@@ -123,7 +123,7 @@ def build(out):
     rows = [("学科专业", ""), ("研究方向", ""), ("研究生姓名", ""),
             ("指导老师、职称", ""), ("所在学院", ""),
             ("答辩委员会主席签名", "")]
-    BT._set_label_width([r[0] for r in rows])
+    BT.LABEL_W = max(len(r[0]) for r in rows) + 5
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
@@ -147,12 +147,12 @@ def build(out):
         c0.width = Cm(7.2)
         c1.width = Cm(7.6)
         p0 = c0.paragraphs[0]
-        p0.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        p0.alignment = WD_ALIGN_PARAGRAPH.LEFT
         BT._no_indent(p0)
         BT.exact(p0.paragraph_format, 20)
         BT.indent_chars(p0.paragraph_format, 0)
         BT._no_indent(p0)
-        BT.font(p0.add_run(label + "："), 14, BT.SONG)
+        BT.font(p0.add_run(BT.pad_label(label) + "："), 14, BT.SONG)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         BT.exact(p1.paragraph_format, 20)
