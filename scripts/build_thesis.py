@@ -415,7 +415,7 @@ def build_cover(doc):
             ("指导老师、职称", FM.ADVISOR), ("所在学院", FM.COLLEGE),
             ("答辩委员会主席签名", "")]
     global LABEL_W
-    LABEL_W = max(len(r[0]) for r in rows) + 5
+    LABEL_W = max(len(r[0]) for r in rows) + 9
     _ROWS = rows
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -437,15 +437,15 @@ def build_cover(doc):
         row.height = Cm(1.05)
         row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
         c0, c1 = row.cells
-        c0.width = Cm(7.2)
-        c1.width = Cm(7.6)
+        c0.width = Cm(8.4)
+        c1.width = Cm(5.8)
         p0 = c0.paragraphs[0]
         p0.alignment = WD_ALIGN_PARAGRAPH.LEFT
         _no_indent(p0)      # 首尾对齐：靠分散对齐实现
 
         exact(p0.paragraph_format, 20)
         indent_chars(p0.paragraph_format, 0)
-        font(p0.add_run(pad_label(label) + "："), 14, SONG)
+        font(p0.add_run(pad_label(label) + "："), 12, SONG)
         p1 = c1.paragraphs[0]
         p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
         exact(p1.paragraph_format, 20)
