@@ -1,4 +1,4 @@
-﻿# 从本机 skill 目录同步到本仓库并推送
+﻿﻿# 从本机 skill 目录同步到本仓库并推送
 # 用法：pwsh -File publish.ps1 -Message "更新说明"
 
 param(

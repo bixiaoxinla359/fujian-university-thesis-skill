@@ -128,7 +128,8 @@ fujian-university-thesis/
 │  ├─ audit.py                   机器审查（md 母本）
 │  ├─ check_docx.py              成稿体检：标题缩进/斜体下标/图 dpi/个人简历/版式
 │  ├─ polish_lint.py             润色体检：AI 指纹词/分号/引号/链式/长句
-│  ├─ extract_figs_pdf.py        从 PDF 取原图（内嵌或 600 dpi 渲染）
+│  ├─ extract_figs_pdf.py        从 PDF 取原图并抓图注（内嵌或 600 dpi 渲染）
+│  ├─ replace_figs.py            按“图题↔源图注”匹配替换，禁止按顺序盲替
 │  ├─ batch_pdf.py               更新域 → PDF → 报页数
 │  └─ fit_capacity.py            承载力公式系数回归
 ├─ templates/
@@ -162,7 +163,7 @@ fujian-university-thesis/
 6. **单位空格**：数值与单位之间一个半角空格（`0.54 mm`），百分号紧贴（`12%`）。
 7. **文献与引用脱节**：文献表必须"正文引过的 + 按首引顺序编号"，不能按主题分组堆在文末。
 8. **下标被设成斜体**：公式与符号里的 `~下标~` 若沿用主体斜体，印刷后下标发虚；生成时显式 `italic=False`，审查用 `check_docx.py`。
-9. **图分辨率不足**：从 docx 抠出的图常只有 100~150 dpi；小论文组装要从 PDF 取内嵌原图（`extract_figs_pdf.py`）。
+9. **换图串号**：从 docx 抠出的图常只有 100~150 dpi，但**不能按顺序批量替换**——同一张图在不同小论文里编号不同（源稿图3-1 可能是目标稿图2-1）。正确做法：`extract_figs_pdf.py` 抽原图并抓图注 → `replace_figs.py --dry-run` 按图题文本匹配 → 只替换相似度 ≥0.85 的，其余人工确认。
 10. **PowerShell 里的反引号**：用 `pwsh` 写含 markdown 反引号的脚本时，反引号会被当成转义符（`` `r `` 变回车），生成文件要用 write 工具或 python 文件，别用 here-string。
 
 ## 严格审查（第 7 步，必做）

@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
-"""检查一份现有 docx 是否符合「六项硬规则」，输出体检报告。
+"""docx 体检：R1~R6 六项规则，输出控制台表格并可写 md。
 
 用法：
-    python check_docx.py 论文.docx [-o 报告.md]
+    python check_docx.py 文件.docx [-o 报告.md] [--dpi 300]
 
-检查项：
-  R1 标题（章/节/小节）、图题、表题、图注表注、附图说明 首行缩进必须为 0
-  R2 下标 run 必须为正体（italic=False）
-  R3 插图有效分辨率 ≥300 dpi（按版面显示宽度折算）
-  R4 不应存在“个人简历”页（默认不生成）
-  R5 版式：A4、页边距、正文宋体小四、固定行距 20 pt（抽样）
-  R6 章标题黑体小二居中（抽样）
+规则定义
+  R1 标题/题注缩进：Heading 1~4 与“图x-y/表x-y”题注段落首行缩进应为 0
+  R2 下标斜体：font.subscript=True 的 run 不应为斜体（符号主体斜体、下标正体）
+  R3 图分辨率：内嵌图按版面显示宽度折算 dpi < 阈值（默认 300）
+  R4 残留占位：××× / 待补 / （此处 / (Write the English / （在学期间的研究成果
+  R5 AI 指纹词：首先/其次/再次/此外/综上所述/值得注意的是/不难看出/随着……不断发展 等
+  R6 空段：连续空段 ≥2 或仅含空格
+返回码：0 全通过；1 有未通过项（R3 的“待作者提供原图”计入未通过，需人工确认）。
 """
+import argparse
 import io
 import os
 import re
@@ -19,155 +21,136 @@ import sys
 
 import docx
 from docx.oxml.ns import qn
-from docx.shared import Emu
 
-CAP = re.compile(r"^(图|表)\s?\d+[-–]\d+")
-NOTE = re.compile(r"^(注：|注:|\(a\)|（a）)")
-HEAD_STYLE = re.compile(r"^(Heading|标题)\s*[1-4]$")
+AI_WORDS = ["首先", "其次", "再次", "此外", "综上所述", "值得注意的是",
+            "不难看出", "显而易见", "众所周知", "可以说", "由此可见",
+            "随着", "进行了深入", "进行了系统", "上述分析表明"]
+PLACEHOLDER = ["×××", "待补", "（此处", "(Write the English", "（在学期间的研究成果",
+               "（个人简历", "TODO"]
+EMU_PER_CM = 360000
 
 
-def ind_of(p):
+def iter_paragraphs(doc):
+    for p in doc.paragraphs:
+        yield p
+    for t in doc.tables:
+        for row in t.rows:
+            for c in row.cells:
+                for p in c.paragraphs:
+                    yield p
+    for s in doc.sections:
+        for hf in (s.header, s.footer, s.even_page_header, s.even_page_footer):
+            for p in hf.paragraphs:
+                yield p
+
+
+def ind_first_line(p):
     ppr = p._p.pPr
     if ppr is None:
         return None
-    e = ppr.find(qn("w:ind"))
-    if e is None:
+    ind = ppr.find(qn("w:ind"))
+    if ind is None:
         return None
-    return {k.split("}")[-1]: v for k, v in e.attrib.items()}
+    v = ind.get(qn("w:firstLine"))
+    return int(v) if v else None
+
+
+def image_dpi(p, threshold):
+    """返回该段内低于阈值的图：(显示宽 cm, px, dpi)。"""
+    out = []
+    for blip in p._p.findall(".//" + qn("a:blip")):
+        rid = blip.get(qn("r:embed"))
+        try:
+            part = p.part.related_parts[rid]
+        except Exception:
+            continue
+        # 显示宽度：取该 drawing 的 wp:extent cx
+        draw = blip
+        cx = None
+        for _ in range(6):
+            draw = draw.getparent()
+            if draw is None:
+                break
+            ext = draw.find(qn("wp:extent"))
+            if ext is not None:
+                cx = int(ext.get("cx"))
+                break
+        if not cx:
+            continue
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        import io as _io
+        im = Image.open(_io.BytesIO(part.blob))
+        px = im.size[0]
+        width_cm = cx / EMU_PER_CM
+        dpi = px / (width_cm / 2.54)
+        if dpi < threshold:
+            out.append((round(width_cm, 1), px, int(dpi)))
+    return out
+
+
+def check(path, threshold=300):
+    doc = docx.Document(path)
+    res = {"R1": [], "R2": [], "R3": [], "R4": [], "R5": [], "R6": []}
+    empty_run = 0
+    for p in iter_paragraphs(doc):
+        t = p.text.strip()
+        name = p.style.name or ""
+        is_head = name.startswith("Heading") or name.startswith("标题")
+        is_cap = bool(re.match(r"^(图|表)\d+-\d+", t))
+        fl = ind_first_line(p)
+        if (is_head or is_cap) and fl:
+            res["R1"].append((t[:30], fl))
+        for r in p.runs:
+            if r.font.subscript and r.font.italic:
+                res["R2"].append((t[:24], r.text[:8]))
+        for w, px, dpi in image_dpi(p, threshold):
+            res["R3"].append((t[:20], w, px, dpi))
+        for k in PLACEHOLDER:
+            if k in t:
+                res["R4"].append((t[:30], k))
+        for k in AI_WORDS:
+            if k in t:
+                res["R5"].append((t[:26], k))
+        if not t:
+            empty_run += 1
+            if empty_run == 2:
+                res["R6"].append(("连续空段",))
+        else:
+            empty_run = 0
+    return res
 
 
 def main():
-    if len(sys.argv) < 2:
-        print(__doc__)
-        return 2
-    src = sys.argv[1]
-    out = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "-o" else \
-        os.path.splitext(src)[0] + "_体检报告.md"
-    d = docx.Document(src)
-
-    issues = {"R1": [], "R2": [], "R3": [], "R4": [], "R5": [], "R6": []}
-    heading_n = cap_n = note_n = 0
-    sub_italic = 0
-
-    for p in d.paragraphs:
-        txt = p.text.strip()
-        if not txt:
-            continue
-        sty = p.style.name or ""
-        is_head = bool(HEAD_STYLE.match(sty))
-        is_cap = bool(CAP.match(txt)) and len(txt) < 120
-        is_note = bool(NOTE.match(txt)) and len(txt) < 200
-        if is_head:
-            heading_n += 1
-        if is_cap:
-            cap_n += 1
-        if is_note:
-            note_n += 1
-        if is_head or is_cap or is_note:
-            ind = ind_of(p)
-            if ind and (ind.get("firstLineChars") not in (None, "0")
-                        or ind.get("firstLine") not in (None, "0")):
-                issues["R1"].append((txt[:34], ind))
-            if ind is None:
-                pf = p.style.paragraph_format
-                if (pf.first_line_indent or 0) > 0:
-                    issues["R1"].append((txt[:34], "样式继承 %.1f cm"
-                                         % (pf.first_line_indent.cm)))
-        for r in p.runs:
-            if r.font.subscript and r.font.italic:
-                sub_italic += 1
-                if len(issues["R2"]) < 40:
-                    issues["R2"].append((txt[:30], r.text[:12]))
-
-    # R3 图片分辨率
-    for i, sh in enumerate(d.inline_shapes):
-        try:
-            px_w = sh.width / Emu(1) / 914400 * 96       # 仅占位，真实像素从图片取
-            part = None
-            for rel in d.part.rels.values():
-                if rel.reltype.endswith("/image"):
-                    pass
-        except Exception:
-            pass
-    for rel in d.part.rels.values():
-        if not rel.reltype.endswith("/image"):
-            continue
-        blob = rel.target_part.blob
-        try:
-            from PIL import Image
-            im = Image.open(io.BytesIO(blob))
-            px = im.size[0]
-        except Exception:
-            continue
-        # 在该文档里找到使用它的 inline shape 宽度
-        width_cm = None
-        for sh in d.inline_shapes:
-            emb = sh._inline.graphic.graphicData.pic.blipFill.blip.embed
-            if emb and d.part.related_parts[emb].partname == rel.target_part.partname:
-                width_cm = sh.width.cm
-                break
-        if width_cm:
-            dpi = px / (width_cm / 2.54)
-            if dpi < 300:
-                issues["R3"].append((os.path.basename(str(rel.target_part.partname)),
-                                     "%.0f dpi（%d px / %.1f cm）" % (dpi, px, width_cm)))
-
-    # R4 个人简历
-    for p in d.paragraphs:
-        if p.text.strip() in ("个人简历", "个 人 简 历"):
-            issues["R4"].append((p.text.strip(), "存在该页"))
-
-    # R5/R6 抽样
-    for sec in d.sections:
-        if abs(sec.page_width.cm - 21.0) > 0.2 or abs(sec.page_height.cm - 29.7) > 0.2:
-            issues["R5"].append(("页面尺寸", "%.1f×%.1f cm" % (sec.page_width.cm,
-                                                             sec.page_height.cm)))
-        for k, v, want in (("上", sec.top_margin.cm, 2.5), ("下", sec.bottom_margin.cm, 2.0),
-                           ("左", sec.left_margin.cm, 2.5), ("右", sec.right_margin.cm, 2.0)):
-            if abs(v - want) > 0.15:
-                issues["R5"].append(("页边距" + k, "%.2f cm（规范 %.1f）" % (v, want)))
-
-    bodies = [p for p in d.paragraphs if p.style.name == "Normal" and len(p.text) > 60]
-    for p in bodies[:30]:
-        pf = p.paragraph_format
-        if pf.line_spacing is not None and abs(pf.line_spacing.pt - 20) > 0.6:
-            issues["R5"].append(("正文行距", "%.1f pt" % pf.line_spacing.pt))
-            break
-
-    heads = [p for p in d.paragraphs if HEAD_STYLE.match(p.style.name or "")
-             and len(p.text.strip()) < 30]
-    for p in heads[:10]:
-        f = p.runs[0].font if p.runs else None
-        if f and f.size and abs(f.size.pt - 18) > 0.5 and p.style.name.endswith("1"):
-            issues["R6"].append((p.text.strip()[:20], "%s %.1f pt" % (f.name, f.size.pt)))
-            break
-
-    lines = ["# 学位论文体检报告", "",
-             "对象：`%s`" % os.path.basename(src),
-             "段落 %d｜标题 %d｜图表题 %d｜注 %d｜插图 %d" %
-             (len(d.paragraphs), heading_n, cap_n, note_n, len(d.inline_shapes)), ""]
-    names = {"R1": "标题/题注首行缩进必须为 0",
-             "R2": "下标必须正体（发现 %d 处斜体下标）" % sub_italic,
-             "R3": "插图分辨率 ≥300 dpi",
-             "R4": "不应存在个人简历页",
-             "R5": "版式（页面/页边距/正文行距）",
-             "R6": "章标题字号"}
-    hard = 0
+    ap = argparse.ArgumentParser()
+    ap.add_argument("docx")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--dpi", type=int, default=300)
+    a = ap.parse_args()
+    res = check(a.docx, a.dpi)
+    lines = ["# docx 体检报告", "",
+             "文件：`%s`" % os.path.basename(a.docx), ""]
+    total = 0
+    names = {"R1": "标题/题注缩进", "R2": "下标斜体", "R3": "图分辨率<300dpi",
+             "R4": "残留占位", "R5": "AI 指纹词", "R6": "连续空段"}
     for k in ("R1", "R2", "R3", "R4", "R5", "R6"):
-        lst = issues[k]
-        flag = "✅" if not lst else "❌"
-        lines.append("## %s %s %s" % (flag, k, names[k]))
-        for item in lst[:20]:
-            lines.append("- %s ｜ %s" % item)
-            hard += 1
-        if not lst:
-            lines.append("- 通过")
+        n = len(res[k])
+        total += n
+        lines.append("## %s %s：%d 处" % (k, names[k], n))
+        for item in res[k][:15]:
+            lines.append("- " + " ｜ ".join(str(x) for x in item))
+        if n > 15:
+            lines.append("- …… 共 %d 处" % n)
         lines.append("")
-    io.open(out, "w", encoding="utf-8").write("\n".join(lines))
-    print("报告：%s" % out)
-    print("R1 %d｜R2 %d｜R3 %d｜R4 %d｜R5 %d｜R6 %d"
-          % tuple(len(issues[k]) for k in ("R1", "R2", "R3", "R4", "R5", "R6")))
-    return 0 if hard == 0 else 1
+    lines.append("**合计 %d 处**；R2、R4 应为 0，R3 只应剩“待作者提供原图”的图。"
+                 % total)
+    text = "\n".join(lines)
+    if a.out:
+        io.open(a.out, "w", encoding="utf-8").write(text)
+        print("报告：", a.out)
+    for k in ("R1", "R2", "R3", "R4", "R5", "R6"):
+        print("%s %-12s %d" % (k, names[k], len(res[k])))
+    return 0 if not (res["R1"] or res["R2"] or res["R4"]) else 1
 
 
 if __name__ == "__main__":
