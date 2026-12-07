@@ -12,7 +12,12 @@ refs = set(re.findall(r"(references/[^\s`）)]+\.(?:md|txt|json))", s))
 refs |= set(re.findall(r"(scripts/[^\s`）)]+\.py)", s))
 refs |= set(re.findall(r"(templates/[^\s`）)]+)", s))
 refs |= set(re.findall(r"(assets/[^\s`）)]+)", s))
-miss = [r for r in sorted(refs) if not os.path.exists(r)]
+def _exists(r):
+    """引用可能省略 templates/ 前缀，两处都找。"""
+    return os.path.exists(r) or os.path.exists(os.path.join("templates", r))
+
+
+miss = [r for r in sorted(refs) if not _exists(r)]
 print("SKILL.md 引用文件 %d 个，缺失：%s" % (len(refs), miss or "无"))
 
 print("\n目录树：")
