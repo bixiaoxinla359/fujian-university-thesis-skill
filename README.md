@@ -5,9 +5,9 @@
 > 一条主流程（组装 7 步）+ 两个附加功能（审查 / 润色）。可交互版：[docs/workflow.html](docs/workflow.html)
 
 
-把"写一篇福建理工大学硕士学位论文"拆成 **先判断你属于哪种情况 → 复制一句话交给 agent → 按阶段验收**。
+把"写一篇福建理工大学硕士学位论文"拆成 **开工四问 → 组装（7 步）→ 审查 → 润色**：先问清模板/目录/材料/图表源文件，再一次只做一步、每步有产物可验收。
 
-配套 3.6 万字通用写作规范、学校《格式要求》全文、74 条严格审查清单、11 个功能的提示词 + 审查后扩写润色（任意一项可单独调用），以及一套可跑的 Python 脚本（空白模板、骨架生成、目录体检与闸门、排版、文献与引用、机器审查、导 PDF）。
+配套 3.6 万字通用写作规范、学校《格式要求》全文、74 条严格审查清单、按「组装 / 审查 / 润色」组织的提示词（任意一项可单独调用），以及一套可跑的 Python 脚本（空白模板、骨架生成、目录体检与闸门、排版、文献与引用、机器审查、导 PDF）。
 
 > A skill for Fujian University of Technology master's theses: 11 workflow modes, a 36k-character style guide, the school's format spec, a 74-item review checklist, runnable Python tooling, and copy-paste prompts for every situation.
 
