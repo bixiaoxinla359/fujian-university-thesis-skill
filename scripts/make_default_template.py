@@ -117,7 +117,7 @@ def build(out):
     BT.para(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, size=22, east=BT.KAI,
             line=36, after=6)
 
-    for _ in range(5):
+    for _ in range(4):
         BT.para(doc, "", size=12)
 
     rows = [("学科专业", ""), ("研究方向", ""), ("研究生姓名", ""),
@@ -175,6 +175,10 @@ def build(out):
     BT.para(doc, "", size=12)
     BT.para(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, size=14, line=20, before=6)
 
+    # ---------- 封面日期 ----------
+    BT.para(doc, "二〇二五年五月", align=WD_ALIGN_PARAGRAPH.CENTER, size=12,
+            east=BT.SONG, line=20, before=8)
+
     # ---------- 声明 ----------
     doc.add_section(WD_SECTION.NEW_PAGE)
     BT.build_declarations(doc)
@@ -219,10 +223,6 @@ def build(out):
     BT.para(doc, "主要符号表", align=WD_ALIGN_PARAGRAPH.CENTER, size=16, east=BT.HEI,
             line=24, before=6, after=18, keep=True, page_break=True)
 
-    # ---------- 封面日期 ----------
-    BT.para(doc, "二〇二五年五月", align=WD_ALIGN_PARAGRAPH.CENTER, size=12,
-            east=BT.SONG, line=20, before=18)
-
     # ---------- 正文（空白，从奇数页开始） ----------
     doc.add_section(WD_SECTION.ODD_PAGE)
     BT.para(doc, "", size=12)
@@ -232,7 +232,7 @@ def build(out):
     cp.title = "福建理工大学硕士学位论文默认模板（空白）"
     cp.author = ""
     cp.comments = "个人信息与章节标题留空，按使用者目录填写"
-doc.save(out)
+    doc.save(out)
     print("saved:", os.path.abspath(out))
 
 
