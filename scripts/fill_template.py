@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""M1 模板填充：把 thesis_body.md 的内容填进用户提供的模板 docx（保留模板样式与页眉页码）。
+"""模板填充：把 thesis_body.md 的内容填进用户提供的模板 docx（保留模板样式与页眉页码）。
 
 用法：
     python fill_template.py <模板.docx> <thesis_body.md> <输出.docx>

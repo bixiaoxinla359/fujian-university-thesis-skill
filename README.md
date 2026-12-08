@@ -106,7 +106,7 @@ pip install python-docx pymupdf pywin32，然后 cd 进去跑 python selfcheck.p
 ```
 ├─ SKILL.md                     总入口：四问、六步、硬规则、坑
 ├─ references/
-│  ├─ 00-模式路由.md            四问 + 四个功能 + 六步
+│  ├─ 00-功能路由.md            四问 + 四个功能 + 六步
 │  ├─ 01-写作风格.md            3.6 万字写作规范（含 §21 去 AI 味）
 │  ├─ 02-格式要求原文.txt        学校规范全文
 │  ├─ 04-严格审查清单.md         76 条
