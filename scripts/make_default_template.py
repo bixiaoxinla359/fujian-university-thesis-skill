@@ -8,7 +8,8 @@
 设计原则（用户要求）：
   * 封面所有可填字段留空（分类号、密级、学号、题目、学科、方向、姓名、导师、学院、日期）；
   * 不保留任何章、节标题（正文与后置件标题由使用者的目录决定）；
-  * 保留：声明三页、中文摘要页框架、英文摘要页框架、目录域、主要符号表标题；
+  * 保留：声明三页、中文摘要页框架、英文摘要页框架、目录域、参考文献、致谢、成果页；
+* 不设主要符号表（符号多时才需要，由使用者按需插入）。
   * 保留：页面设置、样式、页眉页脚与页码编排，供直接填内容。
 """
 import os
@@ -273,12 +274,39 @@ def build(out):
     for _seg in ACH:
         BT.para(doc, _seg, size=10.5, line=17, first=0, after=0)
 
+    # 奇页页眉：论文题目占位
+    _sec = doc.sections[-1]
+    _hp = _sec.header.paragraphs[0]
+    _hp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    BT.indent_chars(_hp.paragraph_format, 0)
+    BT.font(_hp.add_run("〈论文题目〉"), 10.5, BT.SONG)
+
+    _settings = doc.settings.element
+    _eo = _settings.find(qn("w:evenAndOddHeaders"))
+    if _eo is None:
+        _eo = OxmlElement("w:evenAndOddHeaders")
+        _settings.append(_eo)
+
     BT.configure_sections(doc)
     cp = doc.core_properties
     cp.title = "福建理工大学硕士学位论文默认模板（空白）"
     cp.author = ""
     cp.comments = "个人信息与章节标题留空，按使用者目录填写"
     doc.save(out)
+
+    # 保存后再设一次页眉，确保不被样式/节设置覆盖
+    from docx.enum.text import WD_ALIGN_PARAGRAPH as _AL
+    _d = Document(out)
+    _h = _d.sections[-1].header
+    _h.is_linked_to_previous = False
+    _p = _h.paragraphs[0]
+    _p.alignment = _AL.CENTER
+    for _r0 in list(_p.runs):
+        _r0._r.getparent().remove(_r0._r)
+    _run = _p.add_run("〈论文题目〉")
+    BT.font(_run, 10.5, BT.SONG)
+    _d.save(out)
+
     print("saved:", os.path.abspath(out))
 
 
