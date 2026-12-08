@@ -14,7 +14,7 @@ import sys
 import docx
 from docx.oxml.ns import qn
 
-EQ = re.compile(r"[(（]\s*(\d+)\s*[-–]\s*(\d+)\s*[a-z]?\s*[)）]\s*$")
+EQ = re.compile(r"[(（]\s*(\d+)\s*[-–]\s*(\d+)\s*([a-z]?)\s*[)）]\s*$")
 FIG = re.compile(r"^图\s*(\d+)\s*[-–]\s*(\d+)")
 TAB = re.compile(r"^表\s*(\d+)\s*[-–]\s*(\d+)")
 CITE = re.compile(r"\[(\d+(?:\s*[-,，]\s*\d+)*)\]")
@@ -80,12 +80,15 @@ def main():
             m = EQ.search(line) if is_eq else None
             if m:
                 ch, no = int(m.group(1)), int(m.group(2))
-                eq_by_ch.setdefault(ch, []).append(no)
-    for ch, nos in eq_by_ch.items():
-        if len(nos) != len(set(nos)):
+                suf = m.group(3) or ""
+                eq_by_ch.setdefault(ch, []).append((no, suf))
+    for ch, pairs in eq_by_ch.items():
+        nos = [n for n, _ in pairs]
+        if len(pairs) != len(set(pairs)):
             dup_eq.append(ch)
-        exp = list(range(1, max(nos) + 1))
-        miss = [x for x in exp if x not in nos]
+        uniq = sorted(set(nos))
+        exp = list(range(1, (max(uniq) if uniq else 0) + 1))
+        miss = [x for x in exp if x not in uniq]
         if miss:
             issues.append(("—", "第%d章" % ch, "C1 公式编号", "缺 %s" % miss[:6], "连续编号"))
     for ch in dup_eq:
