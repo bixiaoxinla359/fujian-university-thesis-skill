@@ -7,7 +7,7 @@ description: |
 license: MIT
 metadata:
   author: WXL
-  version: "1.5.0"
+  version: "1.5.1"
   updated: "2026-12"
 ---
 
@@ -112,6 +112,7 @@ fujian-university-thesis/
 │  ├─ tables_def.py              表定义（表题/表头/列宽）
 │  ├─ toc_guard.py               目录一致性闸门
 │  ├─ audit.py                   机器审查（md 母本）
+│  ├─ tpl_parity.py              模板↔骨架一致性（模板固定内容必须带出来）
 │  ├─ check_docx.py              成稿体检：标题缩进/斜体下标/图 dpi/个人简历/版式
 │  ├─ check_placeholders.py      扫 `【待补：××】`，交付前必须清零
 │  ├─ check_extra.py             补充体检：连带下标/封面摘要缩进/符号未斜体
