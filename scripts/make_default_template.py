@@ -60,7 +60,7 @@ class Blank:
 LOGO_PATH = os.path.join(HERE, "..", "templates", "assets", "校名logo.png")
 
 
-def _cover_logo(doc, width_cm=7.0):
+def _cover_logo(doc, width_cm=9.6):
     """校徽 + 书法校名（官方图片）；缺图时退回文字。"""
     if os.path.exists(LOGO_PATH):
         p = doc.add_paragraph()
@@ -107,7 +107,7 @@ def build(out):
 
     BT.para(doc, "", size=12)
     BT.para(doc, "学术型硕士研究生学位（毕业）论文", align=WD_ALIGN_PARAGRAPH.CENTER,
-            size=16, east=BT.KAI, line=28, before=6)
+            size=20, east=BT.KAI, line=32, before=6)
     for _ in range(2):
         BT.para(doc, "", size=12)
 
@@ -117,7 +117,7 @@ def build(out):
     BT.para(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, size=22, east=BT.KAI,
             line=36, after=6)
 
-    for _ in range(3):
+    for _ in range(5):
         BT.para(doc, "", size=12)
 
     rows = [("学科专业", ""), ("研究方向", ""), ("研究生姓名", ""),
@@ -127,7 +127,8 @@ def build(out):
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
-    BT._cover_table_fix(table)
+    BT._cover_table_fix(table, 4.6, 8.8)
+
     _layout = OxmlElement("w:tblLayout")
     _layout.set(qn("w:type"), "fixed")
     table._tbl.tblPr.append(_layout)

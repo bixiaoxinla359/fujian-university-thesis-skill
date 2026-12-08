@@ -358,7 +358,7 @@ def setup_styles(doc):
 LOGO_PATH = os.path.join(HERE, "..", "templates", "assets", "校名logo.png")
 
 
-def _cover_logo(doc, width_cm=7.0):
+def _cover_logo(doc, width_cm=9.6):
     """校徽 + 书法校名（官方图片）；缺图时退回文字。"""
     if os.path.exists(LOGO_PATH):
         p = doc.add_paragraph()
@@ -396,7 +396,7 @@ def build_cover(doc):
 
     para(doc, "", size=12)
     para(doc, "学术型硕士研究生学位（毕业）论文", align=WD_ALIGN_PARAGRAPH.CENTER,
-         size=16, east=KAI, line=28, before=6)
+         size=20, east=KAI, line=32, before=6)
     for _ in range(2):
         para(doc, "", size=12)
 
@@ -408,7 +408,7 @@ def build_cover(doc):
             _r.font.bold = True
             _r.font.underline = True
 
-    for _ in range(3):
+    for _ in range(4):
         para(doc, "", size=12)
 
     rows = [("学科专业", FM.MAJOR), ("研究方向", FM.FIELD), ("研究生姓名", FM.AUTHOR),
@@ -420,7 +420,7 @@ def build_cover(doc):
     table = doc.add_table(rows=len(rows), cols=2)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
-    _cover_table_fix(table)
+    _cover_table_fix(table, 4.6, 8.8)
     _layout = OxmlElement("w:tblLayout")
     _layout.set(qn("w:type"), "fixed")
     table._tbl.tblPr.append(_layout)
