@@ -140,7 +140,7 @@ def build(out):
 
     BT.para(doc, "", size=12)
     BT.para(doc, "学术型硕士研究生学位（毕业）论文", align=WD_ALIGN_PARAGRAPH.CENTER,
-            size=20, east=BT.KAI, line=32, before=6)
+            size=20, east='华文行楷', line=32, before=6)
     for _ in range(2):
         BT.para(doc, "", size=12)
 

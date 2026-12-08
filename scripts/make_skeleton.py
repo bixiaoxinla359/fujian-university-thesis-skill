@@ -97,7 +97,7 @@ def build(toc_path, out, fm_path=None):
                                "不使用公式、图表，不标注引用文献。）"])
     BT.build_abstract_en(doc)
     BT.build_toc(doc)
-    if BT.FM.SYMBOLS:
+    if BT.FM.SYMBOLS and any("符号表" in it[2] for it in items):
         BT.build_symbols(doc)
     doc.add_section(WD_SECTION.ODD_PAGE)
 
