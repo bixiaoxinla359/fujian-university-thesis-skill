@@ -100,6 +100,7 @@ python scripts/toc_guard.py templates/toc_user.txt 骨架.docx  # 目录闸门
 python scripts/check_docx.py 终稿.docx                         # 成稿体检
 python scripts/check_extra.py 终稿.docx                        # 连带下标 / 缩进 / 符号斜体
 python scripts/polish_lint.py 终稿.docx                        # 润色体检
+python scripts/term_guard.py 改前.docx 改后.docx                # 术语护栏：术语被替换即报
 python scripts/batch_pdf.py 终稿.docx                          # 更新域 + 导 PDF
 ```
 
