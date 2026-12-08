@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>福建理工大学学位论文 Skill · 工作流</title>
+<title>福建理工大学学位论文 Skill · 工作流（组装 + 审查 + 润色）</title>
 <style>
   :root{
-    --ink:#1f2937; --sub:#5b6675; --line:#e5e7eb; --bg:#f7f8fa; --card:#ffffff;
+    --ink:#1f2937; --sub:#5b6675; --line:#e5e7eb; --bg:#f7f8fa; --card:#fff;
     --blue:#1f5fa8; --blue-l:#e8f0fa; --green:#17795e; --green-l:#e6f4ef;
     --amber:#9a5b00; --amber-l:#fdf1df; --red:#a32020; --red-l:#fbe9e9;
     --violet:#5b3fa8; --violet-l:#efeafb;
@@ -13,61 +13,62 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
        font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
-  .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 56px}
-  header{border-bottom:3px solid var(--blue);padding-bottom:18px;margin-bottom:26px}
-  h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+  .wrap{max-width:1160px;margin:0 auto;padding:36px 28px 56px}
+  header{border-bottom:3px solid var(--blue);padding-bottom:18px;margin-bottom:24px}
+  h1{margin:0 0 6px;font-size:25px;letter-spacing:.5px}
   .meta{color:var(--sub);font-size:13px}
   .meta code{background:#eef1f5;padding:1px 6px;border-radius:4px}
-  h2{font-size:19px;margin:38px 0 14px;padding-left:10px;border-left:5px solid var(--blue)}
-  h3{font-size:15px;margin:20px 0 8px}
+  h2{font-size:19px;margin:36px 0 14px;padding-left:10px;border-left:5px solid var(--blue)}
+  h3{font-size:15px;margin:18px 0 8px}
   .lead{color:var(--sub)}
   .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
   .rule{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
   .rule b{display:block;color:var(--blue);margin-bottom:4px}
-  .grid{display:grid;gap:12px}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  .g4{grid-template-columns:repeat(4,1fr)}
-  .g2{grid-template-columns:repeat(2,1fr)}
-  .mode{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--blue);
-        border-radius:8px;padding:10px 12px}
-  .mode b{font-size:14px}
-  .mode span{display:block;color:var(--sub);font-size:12px;margin-top:3px}
-  .mode.m1{border-left-color:var(--blue)} .mode.m2{border-left-color:var(--green)}
-  .mode.m3{border-left-color:var(--amber)} .mode.m4{border-left-color:var(--violet)}
-  .mode.m5{border-left-color:var(--red)}
-  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  .step{flex:1 1 calc(20% - 8px);background:var(--card);border:1px solid var(--line);border-radius:8px;
-        padding:10px 12px;position:relative}
-  .step em{position:absolute;top:-9px;left:10px;background:var(--blue);color:#fff;font-style:normal;
-           font-size:11px;padding:1px 7px;border-radius:9px}
-  .step.hot{border-color:var(--red);box-shadow:0 0 0 2px var(--red-l)}
-  .step.hot em{background:var(--red)}
-  .step b{display:block;margin-top:6px;font-size:13px}
-  .step span{color:var(--sub);font-size:12px}
+
+  .spine{position:relative;margin-top:8px;padding-left:26px}
+  .spine:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:#d7dde6}
+  .node{position:relative;margin:0 0 10px;background:var(--card);border:1px solid var(--line);
+        border-radius:9px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+  .node:before{content:"";position:absolute;left:-21px;top:50%;transform:translateY(-50%);
+        width:9px;height:9px;border-radius:50%;background:#c3cbd6;border:2px solid #fff}
+  .node b{font-size:14px;min-width:120px}
+  .node span{color:var(--sub);font-size:13px}
+  .node.core{border-color:#cfe0f2;background:linear-gradient(90deg,#f6faff,#fff)}
+  .badge{margin-left:auto;font-size:11px;padding:2px 9px;border-radius:10px;white-space:nowrap;
+         background:#eef1f5;color:#5b6675}
+  .badge.main{background:var(--blue-l);color:var(--blue);font-weight:600}
+
+  .entries{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+  .entry-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);
+        border-radius:10px;padding:16px 18px}
+  .entry-card h4{margin:0 0 8px;font-size:16px}
+  .entry-card .q{background:var(--red-l);color:var(--red);border-radius:6px;padding:8px 10px;
+        font-size:13px;margin-top:10px}
+  .kv{font-size:13px;margin:6px 0}
+  .kv em{font-style:normal;color:var(--sub);display:inline-block;min-width:52px}
+
+  .strip{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .chip{background:var(--card);border:1px dashed #cbd3de;border-radius:8px;padding:7px 12px;font-size:13px;color:#44506a}
+
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
-  .panel.hot{border-color:#e7c4c4;background:linear-gradient(#fffdfd,#fff)}
-  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px}
-  .t-blue{background:var(--blue-l);color:var(--blue)} .t-green{background:var(--green-l);color:var(--green)}
-  .t-amber{background:var(--amber-l);color:var(--amber)} .t-red{background:var(--red-l);color:var(--red)}
-  .t-violet{background:var(--violet-l);color:var(--violet)}
-  ol.check{margin:8px 0 0;padding-left:20px}
-  ol.check li{margin:5px 0}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .mini{background:#fbfcfe;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  .mini b{display:block;font-size:13px;color:var(--blue);margin-bottom:3px}
+  .mini span{font-size:12px;color:var(--sub)}
   table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
   th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
   th{background:#f2f5f9;color:#33415a;font-weight:600}
-  .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:8px;margin-top:12px}
-  .node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
-  .node b{display:block;font-size:13px} .node span{font-size:12px;color:var(--sub)}
-  .arrow{color:#9aa4b2;font-size:20px}
+  ol.check{margin:8px 0 0;padding-left:20px} ol.check li{margin:5px 0}
   .pit{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);
        border-radius:8px;padding:10px 12px;font-size:13px}
   .pit b{color:var(--red)}
-  footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
   .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
   .kpi div{background:var(--blue-l);color:var(--blue);border-radius:8px;padding:8px 12px;font-size:13px}
-  .chain{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
-  .chain div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px}
-  .chain .k{background:var(--red-l);border-color:#e7c4c4;color:var(--red);font-weight:600}
+  .callout{background:var(--amber-l);border-left:4px solid var(--amber);border-radius:8px;
+           padding:10px 14px;font-size:13px;color:#6b4300;margin-top:12px}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
   @media print{body{background:#fff}.wrap{max-width:none;padding:0}h2{page-break-after:avoid}}
 </style>
 </head>
@@ -77,7 +78,8 @@
 <header>
   <h1>福建理工大学学位论文 Skill · 工作流</h1>
   <div class="meta">
-    版本 <code>v1.2.0</code> · 12 个功能 · 10 步工作流 · 3.6 万字写作规范 · 74 条审查清单 · 14 个已知坑 ·
+    版本 <code>v1.3.0-draft</code> · <b>1 条完整工作流（组装）+ 2 个附加功能（审查 / 润色）</b> ·
+    3.6 万字规范 · 74 条审查清单 ·
     <code>github.com/bixiaoxinla359/fujian-university-thesis-skill</code>
   </div>
 </header>
@@ -89,68 +91,57 @@
   <div class="rule"><b>③ 事实可核</b>每个数字追得到图表；每张图表在正文被引用；数据在三处一致。</div>
 </div>
 
-<h2>一个工作流，12 个功能（都能单独调用）</h2>
-<p class="lead">这些<strong>不是彼此独立的"模式"</strong>，而是同一个工作流里的功能。不必走完整流程——想做哪一步就调哪个：
-只审查、只改格式、只降重、只换图，都可以单独用。</p>
-
-<table>
-  <tr><th style="width:130px">功能</th><th>做什么</th><th style="width:150px">服务哪一步</th><th style="width:130px">能单独调用</th></tr>
-  <tr><td><b>M1 模板填充</b></td><td>已有排版模板，只把正文填进去</td><td>第 3 步 填内容</td><td><span class="tag t-green">✅ 给模板即可</span></td></tr>
-  <tr><td><b>M2 骨架生成</b></td><td>目录 → docx 骨架（套默认空白模板）</td><td>第 2 步 建骨架</td><td><span class="tag t-green">✅ 给目录即可</span></td></tr>
-  <tr><td><b>M3 结构共创</b></td><td>没目录时给三套结构方案</td><td>第 1 步 定结构</td><td><span class="tag t-green">✅ 给材料即可</span></td></tr>
-  <tr><td><b>M4 内容补齐</b></td><td>缺的章节先写母本再扩写</td><td>第 3 步 填内容</td><td><span class="tag t-green">✅ 给目录/骨架</span></td></tr>
-  <tr><td><b>M5 格式整改</b></td><td>体检表 + 逐项整改</td><td>第 4 步 / 交付前</td><td><span class="tag t-green">✅ 给成稿即可</span></td></tr>
-  <tr><td><b>M6 小论文组装</b></td><td>多篇小论文 → 论文章节</td><td>第 3 步 填内容</td><td><span class="tag t-green">✅ 给小论文</span></td></tr>
-  <tr><td><b>M7 只审查</b></td><td>74 条清单，只出问题单不改稿</td><td>第 7 步 严格审查</td><td><span class="tag t-green">✅ 给成稿即可</span></td></tr>
-  <tr><td><b>M8 答辩后修订</b></td><td>答辩意见 → 修改说明表</td><td>第 9 步之后回流</td><td><span class="tag t-green">✅ 给意见即可</span></td></tr>
-  <tr><td><b>M9 降重</b></td><td>13 字窗口改写，不改事实</td><td>第 8 步前后</td><td><span class="tag t-green">✅ 给段落即可</span></td></tr>
-  <tr><td><b>M10 图表规范化</b></td><td>三线表、中文标注、dpi、编号</td><td>第 4 步 排图表式</td><td><span class="tag t-green">✅ 给图表即可</span></td></tr>
-  <tr><td><b>M11 冲突裁决</b></td><td>模板与学校规范打架时逐条比对</td><td>第 1 / 2 步</td><td><span class="tag t-green">✅ 给两份规范</span></td></tr>
-  <tr style="background:#fffdfd"><td><b>扩写润色</b> <span class="tag t-red">固定环节</span></td><td>按审查问题单逐段补逻辑</td><td><b>第 8 步（审查后）</b></td><td><span class="tag t-green">✅ 给问题单/成稿</span></td></tr>
-</table>
-
-<p class="lead" style="margin-top:10px">判断只问一句：<b>我现在想做工作流里的哪一步？</b> 而不是"我属于哪种情况"。</p>
-
-<h2>主工作流（10 步，0—9）</h2>
-<div class="steps">
-  <div class="step"><em>0</em><b>收料</b><span>模板/初稿/小论文/规范/文献</span></div>
-  <div class="step"><em>1</em><b>定结构</b><span>抄目录为 toc_user.txt</span></div>
-  <div class="step"><em>2</em><b>建骨架</b><span>make_skeleton + toc_guard</span></div>
-  <div class="step"><em>3</em><b>填内容</b><span>一章一轮，章首过渡</span></div>
-  <div class="step"><em>4</em><b>排图表式</b><span>编号、三线表、右端编号</span></div>
-  <div class="step"><em>5</em><b>文献引用</b><span>上标、按首引重排</span></div>
-  <div class="step"><em>6</em><b>机器审查</b><span>audit.py 严重项 0</span></div>
-  <div class="step"><em>7</em><b>严格审查</b><span>74 条逐页读 PDF，只列问题</span></div>
-  <div class="step hot"><em>8</em><b>扩写润色</b><span>按审查问题单改段（不是模式）</span></div>
-  <div class="step"><em>9</em><b>交付</b><span>docx + PDF + 记录</span></div>
+<h2>完整工作流 = 组装（默认全跑，不用选）</h2>
+<p class="lead">把材料做成一本可送审的论文：这就是"组装"。骨架、填内容、排图表、引文献、交付，全在这条线上。</p>
+<div class="spine">
+  <div class="node core"><b>① 收料</b><span>模板 / 初稿 / 小论文 / 规范 / 文献</span><span class="badge">自动</span></div>
+  <div class="node core"><b>② 定结构</b><span>有目录照用；没目录先给三套结构方案</span><span class="badge">自动</span></div>
+  <div class="node core"><b>③ 建骨架</b><span>目录 → docx（套默认模板或你的模板）</span><span class="badge">自动</span></div>
+  <div class="node core"><b>④ 组装内容</b><span>小论文 → 章节：原图、编号、引用、过渡全理顺</span><span class="badge main">核心</span></div>
+  <div class="node core"><b>⑤ 排图表</b><span>三线表、中文标注、编号、≥300 dpi、图题表题</span><span class="badge">自动</span></div>
+  <div class="node core"><b>⑥ 引文献</b><span>上标、按首引顺序重排、GB/T 7714</span><span class="badge">自动</span></div>
+  <div class="node core"><b>⑦ 交付</b><span>docx + PDF + 机器审查报告 + 待补清单</span><span class="badge">自动</span></div>
 </div>
 
-<div class="chain">
-  <div>审查：只列问题，不动稿</div><span>→</span>
-  <div class="k">润色：按问题改段</div><span>→</span>
-  <div>复检：同一套清单再核一遍</div><span>→</span>
-  <div>交付</div>
+<h3 style="margin-top:16px">这条线上顺手就做掉的事（不占入口，也不用你提）</h3>
+<div class="strip">
+  <div class="chip">格式体检（字号/行距/缩进/页眉页码）</div>
+  <div class="chip">图表规范化（三线表、中文标注、dpi）</div>
+  <div class="chip">模板与规范冲突比对（有冲突才报你）</div>
+  <div class="chip">文献著录核查（GB/T 7714、编号连续）</div>
+  <div class="chip">目录域与页码更新</div>
+  <div class="chip">占位符扫描（【待补：××】交付前清零）</div>
 </div>
-<p class="lead" style="margin-top:8px">顺序不能颠倒：先润色再审查，会把问题改丢；审查完不润色，等于白审。</p>
 
-<h2>第 8 步：扩写润色（审查之后）</h2>
-
-<div class="panel hot">
-  <p><span class="tag t-red">核心定位</span><b>不是注水，是补逻辑缺口</b>：把"小论文式精炼"改成"学位论文式充分"，补齐
-  <b>论点 / 证据 / 解释 / 过渡</b>四件套。输入是第 7 步的问题单，不是"通篇重写"。</p>
-
-  <h3>分批执行（B1—B6）</h3>
-  <div class="flow">
-    <div class="node"><b>B1</b><span>第2章 2.2~2.3</span></div><div class="arrow">→</div>
-    <div class="node"><b>B2</b><span>2.1 + 2.4~2.5</span></div><div class="arrow">→</div>
-    <div class="node"><b>B3</b><span>第3章</span></div>
+<h2>附加功能：审查、润色（可挂在组装后，也可对任何成稿单独跑）</h2>
+<div class="entries">
+  <div class="entry-card">
+    <h4>审查</h4>
+    <div class="kv"><em>时机</em>稿子写完了，想知道哪里不行；或交付前最后一遍</div>
+    <div class="kv"><em>输入</em>成稿 docx / PDF（可指定章节）</div>
+    <div class="kv"><em>产出</em>问题单：位置｜问题｜依据｜建议改法，分严重/一般/提示</div>
+    <div class="kv"><em>特点</em><b>只列问题，不动稿子</b>——改不改、怎么改由你决定</div>
+    <div class="q">"用审查：只出问题单，别改稿，重点看第 3、4 章。"</div>
   </div>
-  <div class="flow" style="margin-top:10px">
-    <div class="node"><b>B4</b><span>第4章</span></div><div class="arrow">→</div>
-    <div class="node"><b>B5</b><span>第1章</span></div><div class="arrow">→</div>
-    <div class="node"><b>B6</b><span>摘要 + 第5章复核</span></div>
+  <div class="entry-card">
+    <h4>润色</h4>
+    <div class="kv"><em>时机</em>审查完了，按问题单改段；没问题单就先跑审查</div>
+    <div class="kv"><em>输入</em>成稿 + 问题单（可选：章节范围）</div>
+    <div class="kv"><em>产出</em>改后稿 + 逐段对照表（原文/改后/判定/字数）</div>
+    <div class="kv"><em>特点</em><b>不是注水</b>：补因果/边界/过渡，去 AI 味，数字一个不改</div>
+    <div class="q">"用润色：按这份问题单改第 2 章，每批 20 段，出对照表。"</div>
   </div>
-  <p class="lead" style="margin-top:8px">每批：导 PDF 抽查 3 页 → 跑统计 → 交逐段对照表。</p>
+</div>
+
+<div class="callout">
+  <b>顺序固定：审查 → 润色。</b>审查只列问题不改稿，润色按问题单改；先润色再审查会把问题改丢，审查完不润色等于白审。
+  两个功能都能单独调：只审不改、只改不审（有旧问题单）都可以。
+</div>
+
+<h2>润色怎么改才算"充分"</h2>
+<div class="panel">
+  <p><span style="background:var(--red-l);color:var(--red);font-size:11px;padding:1px 8px;border-radius:10px">核心</span>
+  <b>不是注水，是补逻辑缺口</b>：把"小论文式精炼"改成"学位论文式充分"，补齐论点 / 证据 / 解释 / 过渡四件套。</p>
 
   <h3>逐段 8 项体检（缺一即改）</h3>
   <div class="grid g2">
@@ -168,46 +159,44 @@
     </ol>
   </div>
 
-  <h3>四类判定分流（一段只落一类）</h3>
+  <h3>四类判定（一段只落一类）</h3>
   <table>
-    <tr><th style="width:110px">判定</th><th style="width:170px">条件</th><th>动作</th><th style="width:110px">字数变化</th></tr>
+    <tr><th style="width:100px">判定</th><th style="width:160px">条件</th><th>动作</th><th style="width:100px">字数</th></tr>
     <tr><td><b>保留</b></td><td>8 项全过</td><td>仅标点微调</td><td>0</td></tr>
     <tr><td><b>微调</b></td><td>1~3 项未过</td><td>改句不改段</td><td>±10%</td></tr>
-    <tr><td><b>扩写</b></td><td>缺解释或过渡</td><td>段内补 1~2 句（因果/边界/过渡）</td><td>+20%~50%</td></tr>
-    <tr><td><b>拆分</b></td><td>一段两论点，或 &gt;250 字</td><td>拆成两段</td><td>不变</td></tr>
+    <tr><td><b>扩写</b></td><td>缺解释或过渡</td><td>段内补 1~2 句</td><td>+20%~50%</td></tr>
+    <tr><td><b>拆分</b></td><td>一段两论点或 &gt;250 字</td><td>拆成两段</td><td>不变</td></tr>
   </table>
 
-  <h3>扩写只补三类句子</h3>
+  <h3>只补三类句子</h3>
   <div class="grid g3">
-    <div class="mode m1"><b>因果</b><span>"其原因在于……"</span></div>
-    <div class="mode m1"><b>边界</b><span>"该结论在 X 条件下成立，超出后……"</span></div>
-    <div class="mode m1"><b>过渡</b><span>"上一节给出……，本节进一步考察……"</span></div>
+    <div class="mini"><b>因果</b><span>"其原因在于……"</span></div>
+    <div class="mini"><b>边界</b><span>"该结论在 X 条件下成立，超出后……"</span></div>
+    <div class="mini"><b>过渡</b><span>"上一节给出……，本节进一步考察……"</span></div>
   </div>
-  <p class="lead" style="margin-top:8px">禁止："随着……发展"、"具有重要意义"、"为后续研究提供参考"。</p>
+  <p class="lead" style="margin-top:6px">禁止："随着……发展""具有重要意义""为后续研究提供参考"。</p>
 
-  <h3>替换技术要求（防格式坏）</h3>
+  <h3>两条硬要求</h3>
   <div class="grid g2">
-    <div class="pit" style="border-left-color:var(--amber)"><b style="color:var(--amber)">必须按句替换</b>段内有上下标/斜体变量时，只改被改的句子，其余 run 原样保留；<b>禁止整段清空重写</b>，否则 σ0.2 会被切断。</div>
-    <div class="pit" style="border-left-color:var(--amber)"><b style="color:var(--amber)">正斜体</b>变量主体斜体、下标正体（σ、τ、N<sub>u</sub>、s<sub>u</sub>、σ<sub>0.2</sub>）；单位与缩写正体（MPa、kN、CFRP、LUHPC）。</div>
+    <div class="pit" style="border-left-color:var(--amber)"><b style="color:var(--amber)">按句替换，不许整段重写</b>段内有上下标/斜体变量时，只改被改的句子，其余 run 原样保留；整段清空会把 σ<sub>0.2</sub> 切断。</div>
+    <div class="pit" style="border-left-color:var(--amber)"><b style="color:var(--amber)">数字一个都不能动</b>正文与表格/结论冲突只记录不改；不新增数据、文献，不改结论强弱。</div>
   </div>
-  <p class="lead" style="margin-top:6px">每段写 CSV：pid｜章节｜原文｜改后｜判定｜改动类型｜字数变化；每 20 段存副本可回退。</p>
 
   <h3>自查（不达标不交）</h3>
   <div class="kpi">
     <div>AI 词 0</div><div>防御词 0</div><div>&gt;100 字句 0</div><div>每段分号 ≤1</div>
-    <div>图前引导句缺失 0</div><div>段落顺序与原文一致</div><div>本批字数 +15%~25%</div>
-    <div>PDF 抽查 3 页无方框/错位</div><div>图表号连续无悬空</div>
+    <div>段落顺序不变</div><div>本批字数 +15%~25%</div><div>PDF 抽查 3 页无错位</div><div>图表号连续无悬空</div>
   </div>
 </div>
 
 <h2>改稿纪律（血泪教训）</h2>
 <div class="grid g3">
   <div class="pit"><b>删 w:ind ≠ 缩进 0</b><br>删掉会回落到样式的 2 字符；必须显式写 <code>firstLine=0</code> 且 <code>firstLineChars=0</code>。</div>
-  <div class="pit"><b>验收看渲染，不看计数</b><br>以导出 PDF 为准：封面冒号是否一竖线、摘要是否顶格；脚本计数只作辅助。</div>
-  <div class="pit"><b>批量要止损</b><br>先 dry-run、先改 20 个；指标变差立即回滚。一次拆 605 个 run 会把 σ0.2 切断。</div>
-  <div class="pit"><b>tblW 只能写一个 dxa</b><br>写两个 Word 取 auto，列宽全废；固定布局要同时给 tblGrid 与每格宽度。</div>
-  <div class="pit"><b>多代理并行会互相覆盖</b><br>每个代理用独立版本号（_v5a、_v5b），最后人工合并。</div>
-  <div class="pit"><b>图片段落用单倍行距</b><br>固定 20 pt 会把图裁成一条；图题分图说明另起小五。</div>
+  <div class="pit"><b>验收看渲染</b><br>以导出 PDF 为准：封面冒号是否一竖线、摘要是否顶格；脚本计数只作辅助。</div>
+  <div class="pit"><b>批量要止损</b><br>先 dry-run、先改 20 个；指标变差立即回滚。</div>
+  <div class="pit"><b>tblW 只能写一个 dxa</b><br>写两个 Word 取 auto，列宽全废。</div>
+  <div class="pit"><b>多代理并行要独立版本号</b><br>否则互相覆盖（_v5a、_v5b）。</div>
+  <div class="pit"><b>图片段落用单倍行距</b><br>固定 20 pt 会把图裁成一条。</div>
 </div>
 
 <h2>验收与交付</h2>
@@ -225,18 +214,17 @@
     <ol class="check">
       <li>终稿 docx（域已更新）+ 同名 PDF</li>
       <li>逐段对照 CSV（原文/改后/判定/字数）</li>
-      <li>机器审查报告 + 严格审查问题单 + 销项记录</li>
-      <li>待补清单（占位符 <code>【待补：××】</code>、待换图、待作者确认项）</li>
+      <li>审查问题单 + 销项记录</li>
+      <li>待补清单（<code>【待补：××】</code>、待换图、待确认项）</li>
     </ol>
   </div>
 </div>
 
 <footer>
-  福建理工大学学位论文 Skill · 工作流预览 ·
-  <code>references/00-模式路由.md</code>（功能表） ·
-  <code>references/09-完整工作流提示词.md</code>（阶段 0—6，含审查后润色） ·
-  <code>references/10-各模式提示词.md</code>（M1—M11 + 扩写润色 prompt） ·
-  <code>references/13-改稿纪律与验收.md</code>（坑与正确解法）
+  草稿预览 · <code>00-模式路由.md</code>（组装 + 审查 + 润色） ·
+  <code>09-完整工作流提示词.md</code>（阶段串） ·
+  <code>10-各模式提示词.md</code>（各步怎么做） ·
+  <code>13-改稿纪律与验收.md</code>（坑）
 </footer>
 
 </div>
