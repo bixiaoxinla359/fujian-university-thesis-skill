@@ -379,6 +379,7 @@ def build_cover(doc):
     pf = p.paragraph_format
     pf.tab_stops.add_tab_stop(Cm(11.5), WD_TAB_ALIGNMENT.LEFT)
     exact(pf, 20)
+    indent_chars(pf, 0)
     font(p.add_run("分类号：%s" % FM.CLASS_NO), 10.5, SONG)
     font(p.add_run("\t密级：%s" % FM.SECRET), 10.5, SONG)
 
@@ -386,6 +387,7 @@ def build_cover(doc):
     pf = p.paragraph_format
     pf.tab_stops.add_tab_stop(Cm(11.5), WD_TAB_ALIGNMENT.LEFT)
     exact(pf, 20)
+    indent_chars(pf, 0)
     font(p.add_run("学校代码：%s" % FM.SCHOOL_CODE), 10.5, SONG)
     font(p.add_run("\t学号：%s" % FM.STUDENT_ID), 10.5, SONG)
 
