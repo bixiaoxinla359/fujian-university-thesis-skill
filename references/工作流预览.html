@@ -13,7 +13,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
        font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
-  .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 64px}
+  .wrap{max-width:1180px;margin:0 auto;padding:36px 28px 56px}
   header{border-bottom:3px solid var(--blue);padding-bottom:18px;margin-bottom:26px}
   h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
   .meta{color:var(--sub);font-size:13px}
@@ -35,14 +35,17 @@
   .mode.m1{border-left-color:var(--blue)} .mode.m2{border-left-color:var(--green)}
   .mode.m3{border-left-color:var(--amber)} .mode.m4{border-left-color:var(--violet)}
   .mode.m5{border-left-color:var(--red)}
-  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   .step{flex:1 1 calc(20% - 8px);background:var(--card);border:1px solid var(--line);border-radius:8px;
         padding:10px 12px;position:relative}
   .step em{position:absolute;top:-9px;left:10px;background:var(--blue);color:#fff;font-style:normal;
            font-size:11px;padding:1px 7px;border-radius:9px}
+  .step.hot{border-color:var(--red);box-shadow:0 0 0 2px var(--red-l)}
+  .step.hot em{background:var(--red)}
   .step b{display:block;margin-top:6px;font-size:13px}
   .step span{color:var(--sub);font-size:12px}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .panel.hot{border-color:#e7c4c4;background:linear-gradient(#fffdfd,#fff)}
   .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;margin-right:6px}
   .t-blue{background:var(--blue-l);color:var(--blue)} .t-green{background:var(--green-l);color:var(--green)}
   .t-amber{background:var(--amber-l);color:var(--amber)} .t-red{background:var(--red-l);color:var(--red)}
@@ -62,6 +65,9 @@
   footer{margin-top:46px;padding-top:16px;border-top:1px solid var(--line);color:var(--sub);font-size:12px}
   .kpi{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
   .kpi div{background:var(--blue-l);color:var(--blue);border-radius:8px;padding:8px 12px;font-size:13px}
+  .chain{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .chain div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px}
+  .chain .k{background:var(--red-l);border-color:#e7c4c4;color:var(--red);font-weight:600}
   @media print{body{background:#fff}.wrap{max-width:none;padding:0}h2{page-break-after:avoid}}
 </style>
 </head>
@@ -71,7 +77,7 @@
 <header>
   <h1>福建理工大学学位论文 Skill · 工作流</h1>
   <div class="meta">
-    版本 <code>v1.2.0</code> · 12 种模式 · 3.6 万字写作规范 · 74 条审查清单 · 14 个已知坑 ·
+    版本 <code>v1.2.0</code> · 11 种模式 · 10 步工作流 · 3.6 万字写作规范 · 74 条审查清单 · 14 个已知坑 ·
     <code>github.com/bixiaoxinla359/fujian-university-thesis-skill</code>
   </div>
 </header>
@@ -83,11 +89,11 @@
   <div class="rule"><b>③ 事实可核</b>每个数字追得到图表；每张图表在正文被引用；数据在三处一致。</div>
 </div>
 
-<h2>模式路由：先判断属于哪一种</h2>
-<p class="lead">判断错模式，后面全白做（给已排版的模板重新生成骨架，会把页眉页码全毁掉）。</p>
+<h2>模式路由：先判断属于哪一种（M1—M11）</h2>
+<p class="lead">模式只负责"把稿子做出来"。判断错模式，后面全白做（给已排版的模板重新生成骨架，会把页眉页码全毁掉）。</p>
 <div class="grid g4" style="margin-top:12px">
   <div class="mode m1"><b>M1 模板填充</b><span>有排版好的模板，只差正文</span></div>
-  <div class="mode m1"><b>M2 骨架生成</b><span>有目录、无模板 → 用默认空白模板</span></div>
+  <div class="mode m1"><b>M2 骨架生成</b><span>有目录、无模板 → 默认空白模板</span></div>
   <div class="mode m1"><b>M3 结构共创</b><span>无目录、无模板 → 给三套方案</span></div>
   <div class="mode m2"><b>M4 内容补齐</b><span>结构有、内容缺 → 先写母本</span></div>
   <div class="mode m2"><b>M5 格式整改</b><span>内容齐、格式乱 → 体检表</span></div>
@@ -97,10 +103,11 @@
   <div class="mode m4"><b>M9 降重</b><span>13 字窗口，只改表达</span></div>
   <div class="mode m4"><b>M10 图表规范化</b><span>三线表、中文标注、dpi</span></div>
   <div class="mode m5"><b>M11 冲突裁决</b><span>模板 ≠ 学校规范</span></div>
-  <div class="mode m5"><b>M12 扩写式润色</b><span>小论文精炼 → 学位论文充分</span></div>
+  <div class="mode" style="border-left-color:#9aa4b2;background:#f3f5f8">
+    <b>＋ 扩写润色</b><span>不是模式，是审查后的固定环节 ↓</span></div>
 </div>
 
-<h2>主工作流（8 步）</h2>
+<h2>主工作流（10 步，0—9）</h2>
 <div class="steps">
   <div class="step"><em>0</em><b>收料</b><span>模板/初稿/小论文/规范/文献</span></div>
   <div class="step"><em>1</em><b>定结构</b><span>抄目录为 toc_user.txt</span></div>
@@ -109,15 +116,24 @@
   <div class="step"><em>4</em><b>排图表式</b><span>编号、三线表、右端编号</span></div>
   <div class="step"><em>5</em><b>文献引用</b><span>上标、按首引重排</span></div>
   <div class="step"><em>6</em><b>机器审查</b><span>audit.py 严重项 0</span></div>
-  <div class="step"><em>7</em><b>严格审查</b><span>74 条逐页读 PDF</span></div>
-  <div class="step"><em>8</em><b>交付</b><span>docx + PDF + 记录</span></div>
+  <div class="step"><em>7</em><b>严格审查</b><span>74 条逐页读 PDF，只列问题</span></div>
+  <div class="step hot"><em>8</em><b>扩写润色</b><span>按审查问题单改段（不是模式）</span></div>
+  <div class="step"><em>9</em><b>交付</b><span>docx + PDF + 记录</span></div>
 </div>
 
-<h2>M12 扩写式润色（本轮新增）</h2>
+<div class="chain">
+  <div>审查：只列问题，不动稿</div><span>→</span>
+  <div class="k">润色：按问题改段</div><span>→</span>
+  <div>复检：同一套清单再核一遍</div><span>→</span>
+  <div>交付</div>
+</div>
+<p class="lead" style="margin-top:8px">顺序不能颠倒：先润色再审查，会把问题改丢；审查完不润色，等于白审。</p>
 
-<div class="panel">
+<h2>第 8 步：扩写润色（审查之后）</h2>
+
+<div class="panel hot">
   <p><span class="tag t-red">核心定位</span><b>不是注水，是补逻辑缺口</b>：把"小论文式精炼"改成"学位论文式充分"，补齐
-  <b>论点 / 证据 / 解释 / 过渡</b>四件套。</p>
+  <b>论点 / 证据 / 解释 / 过渡</b>四件套。输入是第 7 步的问题单，不是"通篇重写"。</p>
 
   <h3>分批执行（B1—B6）</h3>
   <div class="flow">
@@ -214,7 +230,8 @@
 <footer>
   福建理工大学学位论文 Skill · 工作流预览 ·
   <code>references/00-模式路由.md</code>（判断树） ·
-  <code>references/10-各模式提示词.md</code>（M12 可复制 prompt） ·
+  <code>references/09-完整工作流提示词.md</code>（阶段 0—6，含审查后润色） ·
+  <code>references/10-各模式提示词.md</code>（M1—M11 + 扩写润色 prompt） ·
   <code>references/13-改稿纪律与验收.md</code>（坑与正确解法）
 </footer>
 
