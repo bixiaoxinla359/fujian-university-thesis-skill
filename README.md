@@ -2,7 +2,7 @@
 
 把"写一篇福建理工大学硕士学位论文"拆成 **先判断你属于哪种情况 → 复制一句话交给 agent → 按阶段验收**。
 
-配套 3.6 万字通用写作规范、学校《格式要求》全文、74 条严格审查清单、11 种模式的提示词 + 审查后扩写润色，以及一套可跑的 Python 脚本（空白模板、骨架生成、目录体检与闸门、排版、文献与引用、机器审查、导 PDF）。
+配套 3.6 万字通用写作规范、学校《格式要求》全文、74 条严格审查清单、11 个功能的提示词 + 审查后扩写润色（任意一项可单独调用），以及一套可跑的 Python 脚本（空白模板、骨架生成、目录体检与闸门、排版、文献与引用、机器审查、导 PDF）。
 
 > A skill for Fujian University of Technology master's theses: 11 workflow modes, a 36k-character style guide, the school's format spec, a 74-item review checklist, runnable Python tooling, and copy-paste prompts for every situation.
 
@@ -36,7 +36,9 @@
 
 ---
 
-## 你属于哪种情况（11 种）
+## 只想做其中一步？（12 个功能（含审查后润色））
+
+这些不是各自独立的「模式」，而是**同一个工作流里的功能**：不需要走完整流程，想做哪一步就调哪个。
 
 ### M1 有排版好的模板，只差正文
 

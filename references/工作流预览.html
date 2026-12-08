@@ -77,7 +77,7 @@
 <header>
   <h1>福建理工大学学位论文 Skill · 工作流</h1>
   <div class="meta">
-    版本 <code>v1.2.0</code> · 11 种模式 · 10 步工作流 · 3.6 万字写作规范 · 74 条审查清单 · 14 个已知坑 ·
+    版本 <code>v1.2.0</code> · 12 个功能 · 10 步工作流 · 3.6 万字写作规范 · 74 条审查清单 · 14 个已知坑 ·
     <code>github.com/bixiaoxinla359/fujian-university-thesis-skill</code>
   </div>
 </header>
@@ -89,23 +89,27 @@
   <div class="rule"><b>③ 事实可核</b>每个数字追得到图表；每张图表在正文被引用；数据在三处一致。</div>
 </div>
 
-<h2>模式路由：先判断属于哪一种（M1—M11）</h2>
-<p class="lead">模式只负责"把稿子做出来"。判断错模式，后面全白做（给已排版的模板重新生成骨架，会把页眉页码全毁掉）。</p>
-<div class="grid g4" style="margin-top:12px">
-  <div class="mode m1"><b>M1 模板填充</b><span>有排版好的模板，只差正文</span></div>
-  <div class="mode m1"><b>M2 骨架生成</b><span>有目录、无模板 → 默认空白模板</span></div>
-  <div class="mode m1"><b>M3 结构共创</b><span>无目录、无模板 → 给三套方案</span></div>
-  <div class="mode m2"><b>M4 内容补齐</b><span>结构有、内容缺 → 先写母本</span></div>
-  <div class="mode m2"><b>M5 格式整改</b><span>内容齐、格式乱 → 体检表</span></div>
-  <div class="mode m2"><b>M6 小论文组装</b><span>多篇小论文 → 映射表</span></div>
-  <div class="mode m3"><b>M7 只审查</b><span>74 条清单，只出问题单</span></div>
-  <div class="mode m3"><b>M8 答辩后修订</b><span>意见 → 修改说明表</span></div>
-  <div class="mode m4"><b>M9 降重</b><span>13 字窗口，只改表达</span></div>
-  <div class="mode m4"><b>M10 图表规范化</b><span>三线表、中文标注、dpi</span></div>
-  <div class="mode m5"><b>M11 冲突裁决</b><span>模板 ≠ 学校规范</span></div>
-  <div class="mode" style="border-left-color:#9aa4b2;background:#f3f5f8">
-    <b>＋ 扩写润色</b><span>不是模式，是审查后的固定环节 ↓</span></div>
-</div>
+<h2>一个工作流，12 个功能（都能单独调用）</h2>
+<p class="lead">这些<strong>不是彼此独立的"模式"</strong>，而是同一个工作流里的功能。不必走完整流程——想做哪一步就调哪个：
+只审查、只改格式、只降重、只换图，都可以单独用。</p>
+
+<table>
+  <tr><th style="width:130px">功能</th><th>做什么</th><th style="width:150px">服务哪一步</th><th style="width:130px">能单独调用</th></tr>
+  <tr><td><b>M1 模板填充</b></td><td>已有排版模板，只把正文填进去</td><td>第 3 步 填内容</td><td><span class="tag t-green">✅ 给模板即可</span></td></tr>
+  <tr><td><b>M2 骨架生成</b></td><td>目录 → docx 骨架（套默认空白模板）</td><td>第 2 步 建骨架</td><td><span class="tag t-green">✅ 给目录即可</span></td></tr>
+  <tr><td><b>M3 结构共创</b></td><td>没目录时给三套结构方案</td><td>第 1 步 定结构</td><td><span class="tag t-green">✅ 给材料即可</span></td></tr>
+  <tr><td><b>M4 内容补齐</b></td><td>缺的章节先写母本再扩写</td><td>第 3 步 填内容</td><td><span class="tag t-green">✅ 给目录/骨架</span></td></tr>
+  <tr><td><b>M5 格式整改</b></td><td>体检表 + 逐项整改</td><td>第 4 步 / 交付前</td><td><span class="tag t-green">✅ 给成稿即可</span></td></tr>
+  <tr><td><b>M6 小论文组装</b></td><td>多篇小论文 → 论文章节</td><td>第 3 步 填内容</td><td><span class="tag t-green">✅ 给小论文</span></td></tr>
+  <tr><td><b>M7 只审查</b></td><td>74 条清单，只出问题单不改稿</td><td>第 7 步 严格审查</td><td><span class="tag t-green">✅ 给成稿即可</span></td></tr>
+  <tr><td><b>M8 答辩后修订</b></td><td>答辩意见 → 修改说明表</td><td>第 9 步之后回流</td><td><span class="tag t-green">✅ 给意见即可</span></td></tr>
+  <tr><td><b>M9 降重</b></td><td>13 字窗口改写，不改事实</td><td>第 8 步前后</td><td><span class="tag t-green">✅ 给段落即可</span></td></tr>
+  <tr><td><b>M10 图表规范化</b></td><td>三线表、中文标注、dpi、编号</td><td>第 4 步 排图表式</td><td><span class="tag t-green">✅ 给图表即可</span></td></tr>
+  <tr><td><b>M11 冲突裁决</b></td><td>模板与学校规范打架时逐条比对</td><td>第 1 / 2 步</td><td><span class="tag t-green">✅ 给两份规范</span></td></tr>
+  <tr style="background:#fffdfd"><td><b>扩写润色</b> <span class="tag t-red">固定环节</span></td><td>按审查问题单逐段补逻辑</td><td><b>第 8 步（审查后）</b></td><td><span class="tag t-green">✅ 给问题单/成稿</span></td></tr>
+</table>
+
+<p class="lead" style="margin-top:10px">判断只问一句：<b>我现在想做工作流里的哪一步？</b> 而不是"我属于哪种情况"。</p>
 
 <h2>主工作流（10 步，0—9）</h2>
 <div class="steps">
@@ -229,7 +233,7 @@
 
 <footer>
   福建理工大学学位论文 Skill · 工作流预览 ·
-  <code>references/00-模式路由.md</code>（判断树） ·
+  <code>references/00-模式路由.md</code>（功能表） ·
   <code>references/09-完整工作流提示词.md</code>（阶段 0—6，含审查后润色） ·
   <code>references/10-各模式提示词.md</code>（M1—M11 + 扩写润色 prompt） ·
   <code>references/13-改稿纪律与验收.md</code>（坑与正确解法）
