@@ -74,14 +74,12 @@ def main():
     # ---------- C 公式编号 ----------
     eq_by_ch, dup_eq = {}, []
     for p in paras:
-        for line in p.text.split("\n"):
-            line = line.strip()
-            is_eq = ("=" in line or "≤" in line or "≥" in line) and len(re.findall(r"[\u4e00-\u9fff]", line)) <= 2
-            m = EQ.search(line) if is_eq else None
-            if m:
-                ch, no = int(m.group(1)), int(m.group(2))
-                suf = m.group(3) or ""
-                eq_by_ch.setdefault(ch, []).append((no, suf))
+        for raw in p.text.split("\n"):
+            m = EQ.search(raw.strip())
+            if not m or "\t" not in raw:
+                continue
+            ch, no, suf = int(m.group(1)), int(m.group(2)), (m.group(3) or "")
+            eq_by_ch.setdefault(ch, []).append((no, suf))
     for ch, pairs in eq_by_ch.items():
         nos = [n for n, _ in pairs]
         if len(pairs) != len(set(pairs)):
@@ -153,7 +151,7 @@ def main():
     # ---------- F 交叉引用 ----------
     exist_fig = {(ch, no) for ch, v in fig_by_ch.items() for no in v}
     exist_tab = {(ch, no) for ch, v in tab_by_ch.items() for no in v}
-    exist_eq = {(ch, no) for ch, v in eq_by_ch.items() for no in v}
+    exist_eq = {(ch, no) for ch, pairs in eq_by_ch.items() for no, suf in pairs}
     dangling = []
     for t in texts:
         for m in XREF.finditer(t):
