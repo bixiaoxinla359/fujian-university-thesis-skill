@@ -128,6 +128,7 @@ pip install python-docx pymupdf pywin32，然后 cd 进去跑 python selfcheck.p
 python scripts/make_default_template.py                      # 空白默认模板
 python scripts/toc_check.py templates/toc_user.txt           # 目录体检
 python scripts/make_skeleton.py templates/toc_user.txt 骨架.docx
+python scripts/tpl_parity.py 模板.docx 骨架.docx                 # 模板固定内容零缺失
 python scripts/coverage_check.py 小论文.pdf 终稿.docx --paper-pages 10-22
 python scripts/check_docx.py 终稿.docx
 python scripts/check_extra.py 终稿.docx
