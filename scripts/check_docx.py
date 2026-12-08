@@ -128,16 +128,26 @@ def main():
     ap.add_argument("--dpi", type=int, default=300)
     a = ap.parse_args()
     res = check(a.docx, a.dpi)
-    lines = ["# docx 体检报告", "",
-             "文件：`%s`" % os.path.basename(a.docx), ""]
-    total = 0
     names = {"R1": "标题/题注缩进", "R2": "下标斜体", "R3": "图分辨率<300dpi",
              "R4": "残留占位", "R5": "AI 指纹词", "R6": "连续空段"}
-    for k in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"):
-        n = len(res[k])
+    # 严重度：must=必须改，should=建议改
+    MUST = {"R1", "R2", "R3", "R4"}
+    must = sum(len(res.get(k, [])) for k in names if k in MUST)
+    should = sum(len(res.get(k, [])) for k in names if k not in MUST)
+    lines = ["# docx 体检报告", "",
+             "文件：`%s`" % os.path.basename(a.docx), "",
+             "## 一句话结论", "",
+             "**必须改 %d 处，建议改 %d 处。** %s" % (
+                 must, should,
+                 "必须改的是格式硬伤（缩进/下标/图清晰度/占位符），交稿前要清零；"
+                 "建议改的是语言与版式细节，可视时间处理。") ,
+             ""]
+    total = 0
+    for k in names:
+        n = len(res.get(k, []))
         total += n
-        lines.append("## %s %s：%d 处" % (k, names[k], n))
-        for item in res[k][:15]:
+        lines.append("## %s %s：%d 处 %s" % (k, names[k], n, "🔴 必须改" if k in MUST else "🟡 建议改"))
+        for item in res.get(k, [])[:15]:
             lines.append("- " + " ｜ ".join(str(x) for x in item))
         if n > 15:
             lines.append("- …… 共 %d 处" % n)
@@ -148,7 +158,7 @@ def main():
     if a.out:
         io.open(a.out, "w", encoding="utf-8").write(text)
         print("报告：", a.out)
-    for k in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"):
+    for k in names:
         print("%s %-12s %d" % (k, names[k], len(res[k])))
     return 0 if not (res["R1"] or res["R2"] or res["R4"]) else 1
 

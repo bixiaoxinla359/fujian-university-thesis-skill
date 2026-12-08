@@ -55,6 +55,8 @@ def main(path):
                         break
     print("R7 下标吞字 %d | R8 首行缩进 %d | R9 符号未斜体 %d | R9b 单位误斜体 %d"
           % (r7, r8, r9, r9b))
+    print("一句话结论：必须改 %d 处（R7 连带下标、R8 封面/摘要缩进），建议改 %d 处（R9 符号斜体、R9b 单位斜体）。"
+          % (r7 + r8, r9 + r9b))
     return 0 if (r7 == 0 and r8 == 0) else 1
 
 
