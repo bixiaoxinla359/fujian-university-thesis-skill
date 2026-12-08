@@ -80,6 +80,38 @@ def _cover_logo(doc, width_cm=9.6):
     return p
 
 
+
+ACK = [
+ "行文至此，硕士阶段的学习与研究即将结束。回首三年的求学时光，从选题时的茫然，"
+ "到试验方案反复推敲，再到数据整理与论文成稿，每一步都离不开师长、同门与家人的帮助，"
+ "在此谨致谢意。",
+
+ "首先要感谢我的导师〈导师姓名〉副教授。从论文选题、试验方案设计到结果分析与文稿修改，"
+ "导师都倾注了大量心血。导师严谨的治学态度、扎实的理论功底与对工程问题的敏锐判断，"
+ "使我受益良多；在试验遇到困难、数据出现异常时，导师总能耐心地与我一同分析原因、寻找对策。"
+ "导师在生活上的关心与包容，也让我能够安心完成学业。在此向导师致以最诚挚的敬意与感谢。",
+
+ "感谢课题组各位老师在试验加载、量测方案与有限元建模方面给予的指导与建议。"
+ "感谢试验室各位老师在试件制作、设备调试与数据采集中提供的帮助，使试验得以顺利完成。",
+
+ "感谢同门师兄弟在试件加工、试验加载与数据处理中的通力合作，"
+ "与你们一起在试验室度过的日子是这段求学时光中最难忘的记忆。"
+ "感谢舍友与同学在生活上的照顾与陪伴。",
+
+ "感谢我的家人。多年来你们始终理解并支持我的选择，在我遇到挫折时给予我无条件的鼓励，"
+ "使我能够专心完成学业。",
+
+ "感谢国家自然科学基金与福建省自然科学基金对本研究的资助。",
+
+ "感谢各位评审专家在百忙之中评阅本文并提出宝贵意见。",
+]
+
+ACH = [
+ "［示例，按实际填写］",
+ "[1] 〈作者〉. 〈论文题名〉[J]. 〈刊名〉, 〈年〉, 〈卷(期)〉: 〈起止页〉.",
+ "[2] 〈作者〉. 〈专利名称〉: 〈专利号〉[P]. 〈授权公告日〉.",
+]
+
 def build(out):
     BT.FM = Blank
     doc = Document()
@@ -219,13 +251,27 @@ def build(out):
     # 目录（空域）
     BT.build_toc(doc)
 
-    # 主要符号表（只有标题）
-    BT.para(doc, "主要符号表", align=WD_ALIGN_PARAGRAPH.CENTER, size=16, east=BT.HEI,
-            line=24, before=6, after=18, keep=True, page_break=True)
-
     # ---------- 正文（空白，从奇数页开始） ----------
     doc.add_section(WD_SECTION.ODD_PAGE)
     BT.para(doc, "", size=12)
+
+    # ---------- 参考文献 ----------
+    h = doc.add_paragraph(style="Heading 1")
+    BT.add_rich(h, "参考文献", size=18, east=BT.HEI)
+    BT.para(doc, "［示例］[1] 作者. 题名[J]. 刊名, 年, 卷(期): 起止页.",
+            size=9, line=17, first=0, color=BT.GRAY)
+
+    # ---------- 致谢 ----------
+    h = doc.add_paragraph(style="Heading 1")
+    BT.add_rich(h, "致　谢", size=18, east=BT.HEI)
+    for _seg in ACK:
+        BT.para(doc, _seg, size=12, line=20, first=2, after=0)
+
+    # ---------- 在学期间研究成果 ----------
+    h = doc.add_paragraph(style="Heading 1")
+    BT.add_rich(h, "在学期间的研究成果及发表的学术论文", size=18, east=BT.HEI)
+    for _seg in ACH:
+        BT.para(doc, _seg, size=10.5, line=17, first=0, after=0)
 
     BT.configure_sections(doc)
     cp = doc.core_properties
