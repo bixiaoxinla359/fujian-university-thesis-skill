@@ -58,8 +58,12 @@ def main():
         t = p.text.strip()
         if len(t) < 30 or p.style.name in ("Heading 1", "Heading 2", "Heading 3"):
             continue
+        if t.startswith(("(", "（")) or re.match(r"^[A-Za-z].*[A-Z]$", t) and len(t) < 90:
+            continue          # 分图说明 / 封面英文题目
         for r in p.runs:
             if not r.text.strip():
+                continue
+            if r.font.size and r.font.size.pt > 14:
                 continue
             if r.font.size and abs(r.font.size.pt - 12) > 0.5:
                 bad_body += 1
@@ -71,7 +75,9 @@ def main():
     eq_by_ch, dup_eq = {}, []
     for p in paras:
         for line in p.text.split("\n"):
-            m = EQ.search(line.strip())
+            line = line.strip()
+            is_eq = ("=" in line or "≤" in line or "≥" in line) and len(re.findall(r"[\u4e00-\u9fff]", line)) <= 2
+            m = EQ.search(line) if is_eq else None
             if m:
                 ch, no = int(m.group(1)), int(m.group(2))
                 eq_by_ch.setdefault(ch, []).append(no)
@@ -122,9 +128,12 @@ def main():
     refs = []
     if ref_start:
         for t in texts[ref_start + 1:]:
+            if t.replace(" ", "") in ("致谢", "致　谢") or "在学期间的研究成果" in t:
+                break
             m = re.match(r"^\[(\d+)\]", t)
             if m:
                 refs.append(int(m.group(1)))
+    cited.discard(0)
     if refs:
         missing_ref = sorted(cited - set(refs))
         unused_ref = sorted(set(refs) - cited)
