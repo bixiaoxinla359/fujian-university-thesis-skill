@@ -32,6 +32,7 @@ M_TOP, M_BOT, M_LEFT, M_RIGHT = Cm(2.5), Cm(2.0), Cm(2.5), Cm(2.0)
 TEXT_W = Cm(16.5)
 TEXT_TW = 9354
 
+TABLE_KEEP_TOGETHER = False   # 表格是否强制同页（默认否：允许跨页、表头重复）
 BODY_SIZE = 12          # 小四
 CAP_SIZE = 10.5         # 五号
 NOTE_SIZE = 9           # 小五
@@ -781,20 +782,24 @@ def add_table(doc, tid):
         for j, val in enumerate(rowdata[:ncol]):
             c = row.cells[j]
             c.width = Cm(widths[j])
+            # 单元格内容一律水平居中、垂直居中（用户要求：表内不许左对齐）
+            tcPr = c._tc.get_or_add_tcPr()
+            if tcPr.find(qn("w:vAlign")) is None:
+                v = OxmlElement("w:vAlign")
+                v.set(qn("w:val"), "center")
+                tcPr.append(v)
             p = c.paragraphs[0]
-            p.alignment = (WD_ALIGN_PARAGRAPH.LEFT if j == 0
-                           else WD_ALIGN_PARAGRAPH.CENTER)
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             exact(p.paragraph_format, size * 1.35)
             indent_chars(p.paragraph_format, 0)
             add_rich(p, str(val), size=size)
 
-    # 尽量让表格整体不跨页：除最后一行外，各单元格段落"与下段同页"
-    nrow = len(table.rows)
-    for i, row in enumerate(table.rows):
-        if i < nrow - 1:
+    # 表格允许跨页时不要靠“与下段同页”硬拼（用户要求：不勾孤行控制/与下段同页）
+    if not TABLE_KEEP_TOGETHER:
+        for row in table.rows:
             for cell in row.cells:
                 for pp in cell.paragraphs:
-                    pp.paragraph_format.keep_with_next = True
+                    pp.paragraph_format.keep_with_next = False
 
     if note:
         para(doc, note, style="图表注", before=3, after=12, line=14, first=0)
