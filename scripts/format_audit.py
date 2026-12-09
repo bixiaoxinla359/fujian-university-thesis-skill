@@ -110,6 +110,19 @@ def main():
             if len(nos) != len(set(nos)):
                 issues.append(("—", "第%d章" % ch, "D3 %s题重号" % kind, "重复", "唯一"))
 
+    # ---------- D11 图表中英题 ----------
+    miss_en = []
+    for k, t in enumerate(texts):
+        if not (FIG.match(t) or TAB.match(t)):
+            continue
+        if not is_caption(t, FIG) and not is_caption(t, TAB):
+            continue
+        nxt = texts[k + 1] if k + 1 < len(texts) else ""
+        if not re.match(r"^(Fig\.|Table|Figure)", nxt):
+            miss_en.append(t[:24])
+    if miss_en:
+        issues.append(("—", "图表题", "D11 缺英文题", "%d 处，如 %s" % (len(miss_en), "、".join(miss_en[:3])), "中英对照"))
+
     # ---------- E 引用与文献 ----------
     ref_start = None
     for i, t in enumerate(texts):
