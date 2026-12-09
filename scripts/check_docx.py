@@ -91,7 +91,8 @@ def image_dpi(p, threshold):
 
 def check(path, threshold=300):
     doc = docx.Document(path)
-    res = {"R1": [], "R2": [], "R3": [], "R4": [], "R5": [], "R6": []}
+    res = {"R1": [], "R2": [], "R3": [], "R4": [], "R5": [], "R6": [],
+           "R7": [], "R8": []}
     empty_run = 0
     for p in iter_paragraphs(doc):
         t = p.text.strip()
@@ -104,8 +105,24 @@ def check(path, threshold=300):
         for r in p.runs:
             if r.font.subscript and r.font.italic:
                 res["R2"].append((t[:24], r.text[:8]))
+            # R7 斜体污染：斜体 run 里出现汉字或中文标点
+            if r.font.italic and re.search(r"[\u4e00-\u9fa5，。、：；（）“”]", r.text):
+                res["R7"].append((t[:20], r.text[:12]))
         for w, px, dpi in image_dpi(p, threshold):
             res["R3"].append((t[:20], w, px, dpi))
+        # R8 图宽与版心宽（16.5 cm）不一致
+        for blip in p._p.findall(".//" + qn("a:blip")):
+            cx = None
+            el = blip
+            for _ in range(8):
+                el = el.getparent()
+                if el is None:
+                    break
+                if el.tag == qn("wp:extent"):
+                    cx = int(el.get("cx"))
+                    break
+            if cx and abs(cx / EMU_PER_CM - 16.5) > 0.3:
+                res["R8"].append((t[:20], round(cx / EMU_PER_CM, 1)))
         for k in PLACEHOLDER:
             if k in t:
                 res["R4"].append((t[:30], k))
@@ -129,9 +146,10 @@ def main():
     a = ap.parse_args()
     res = check(a.docx, a.dpi)
     names = {"R1": "标题/题注缩进", "R2": "下标斜体", "R3": "图分辨率<300dpi",
-             "R4": "残留占位", "R5": "AI 指纹词", "R6": "连续空段"}
+             "R4": "残留占位", "R5": "AI 指纹词", "R6": "连续空段",
+             "R7": "斜体污染", "R8": "图宽≠版心宽"}
     # 严重度：must=必须改，should=建议改
-    MUST = {"R1", "R2", "R3", "R4"}
+    MUST = {"R1", "R2", "R3", "R4", "R7", "R8"}
     must = sum(len(res.get(k, [])) for k in names if k in MUST)
     should = sum(len(res.get(k, [])) for k in names if k not in MUST)
     lines = ["# docx 体检报告", "",

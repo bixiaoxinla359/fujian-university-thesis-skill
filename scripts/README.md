@@ -59,6 +59,9 @@ python scripts/audit.py
 | `frontmatter.py` | — | 封面信息、英文摘要、符号表、致谢 | 换人换校时改这里 |
 | `toc_guard.py` | toc_user.txt、thesis_body.md | 目录差异报告 | 每次改结构后 |
 | `audit.py` | thesis_body.md、refs_final.md | 审查报告_机器检查.md | 每次交付前 |
+| `dup_check.py` | thesis_body.md | 跨章内容重复清单 | 交付前，方法类重复清零 |
+| `refs_ratio.py` | refs_final.md | 文献语种比体检（目标 6:4） | 交付前 |
+| `symbol_style_scan.py` | 源小论文 docx | symbols_style.json（斜体/正体白名单） | 组装前 |
 | `batch_pdf.py` | docx | 更新域 + PDF + 页数 | 每次生成后 |
 | `fit_capacity.py` | 试验/有限元数据（脚本内） | 承载力公式系数 | 需要回归系数时 |
 

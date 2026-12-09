@@ -1,0 +1,18 @@
+{
+ "_说明": "示例格式。实际使用时由 symbol_style_scan.py 扫描你的小论文 docx 自动生成，不要手改这个示例。",
+ "_生成方式": "python scripts/symbol_style_scan.py --src 论文A.docx 论文B.docx --out work/symbols_style.json",
+ "_字段含义": {
+  "greek_italic": "斜体的希腊字母（变量）",
+  "greek_upright": "保持正体的希腊字母（求和号 Σ、圆周率 π 等）",
+  "latin_variable_italic": "作为物理量、斜体显示的单字母",
+  "units_upright": "单位，永远正体",
+  "abbr_upright": "缩写与软件名，永远正体",
+  "subscript_italic": "下标是否斜体（多数源稿为正体）"
+ },
+ "greek_italic": ["Δ", "α", "β", "γ", "δ", "ε", "η", "λ", "μ", "ν", "ξ", "ρ", "σ", "τ", "φ", "χ", "ψ"],
+ "greek_upright": ["Σ", "π"],
+ "latin_variable_italic": ["A", "D", "E", "G", "L", "N", "P", "W", "f", "k", "l", "n", "q", "s", "t", "v", "x", "z"],
+ "units_upright": ["MPa", "GPa", "kN", "N", "kg", "mm", "cm", "m", "s", "Hz", "dB", "%", "℃", "m²", "m³", "με"],
+ "abbr_upright": ["（在此填本项目用到的缩写与软件名）"],
+ "subscript_italic": false
+}

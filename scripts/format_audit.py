@@ -20,6 +20,8 @@ TAB = re.compile(r"^表\s*(\d+)\s*[-–]\s*(\d+)")
 CITE = re.compile(r"\[(\d+(?:\s*[-,，]\s*\d+)*)\]")
 XREF = re.compile(r"(图|表)\s*(\d+)\s*[-–]\s*(\d+)|式\s*[(（](\d+)\s*[-–]\s*(\d+)[)）]")
 CH = re.compile(r"^第\s*([一二三四五六七八九十]+)\s*章")
+CAP_CN = re.compile(r"^(图|表)\s*\d+\s*[-–]\s*\d+")          # 中文图表题
+CAP_EN = re.compile(r"^(Fig\.|Figure|Table)\s*\d+")           # 英文图表题（D11）
 
 
 def is_caption(t, pat):
@@ -60,6 +62,9 @@ def main():
             continue
         if t.startswith(("(", "（")) or re.match(r"^[A-Za-z].*[A-Z]$", t) and len(t) < 90:
             continue          # 分图说明 / 封面英文题目
+        if (CAP_CN.match(t) and len(t) < 60 and "。" not in t) or \
+                (CAP_EN.match(t) and "。" not in t):
+            continue          # 图中英文题注：五号（10.5 pt），不是正文 12 pt（§22.3 D11）
         for r in p.runs:
             if not r.text.strip():
                 continue

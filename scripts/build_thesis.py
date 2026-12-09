@@ -811,10 +811,21 @@ def add_figure(doc, path, caption):
     pf.space_after = Pt(3)
     pf.line_spacing = 1.5
     pf.line_spacing_rule = WD_LINE_SPACING.MULTIPLE
-    pf.keep_with_next = True
+    pf.keep_with_next = False          # 用户要求：不勾“与下段同页”
+    pf.widow_control = False
     indent_chars(pf, 0)
+    # 图宽 = 版心宽 16.5 cm，等比缩放；图高超过 20 cm 时按高反算，避免溢出
+    wcm = 16.5
+    try:
+        from PIL import Image
+        w_px, h_px = Image.open(path).size
+        ratio = h_px / float(w_px)
+        if wcm * ratio > 20.0:
+            wcm = 20.0 / ratio
+    except Exception:
+        pass
     run = p.add_run()
-    run.add_picture(path, width=Cm(14.2))
+    run.add_picture(path, width=Cm(wcm))
 
     if "：" in caption:
         head, tail = caption.split("：", 1)

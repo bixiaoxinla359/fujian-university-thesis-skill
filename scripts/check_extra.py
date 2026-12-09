@@ -35,16 +35,21 @@ def main(path):
         if cover or abstract or t.startswith("学术型硕士研究生"):
             ppr = p._p.pPr
             ind = ppr.find(qn("w:ind")) if ppr is not None else None
-            if ind is not None and (ind.get(qn("w:firstLine")) or
-                                    ind.get(qn("w:firstLineChars"))):
-                r8 += 1
+            if ind is not None:
+                # 只算真的非零缩进：显式 firstLine=0 / firstLineChars=0 是合规状态
+                fl = ind.get(qn("w:firstLine")) or "0"
+                fc = ind.get(qn("w:firstLineChars")) or "0"
+                if fl not in ("0", "") or fc not in ("0", ""):
+                    r8 += 1
         for r in p.runs:
             if r.font.subscript:
                 if CJK.search(r.text) or len(r.text) > 8:
                     r7 += 1
             else:
+                # 单位「με」里的 μ 是单位符号，应正体，不算符号未斜体
+                probe = r.text.replace("με", "")
                 for g in GREEK:
-                    if g in r.text and not r.font.italic:
+                    if g in probe and not r.font.italic:
                         r9 += 1
                         break
         for r in p.runs:
